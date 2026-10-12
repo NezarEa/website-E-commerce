@@ -18,6 +18,8 @@ class ProductController extends Controller
             ->sort($request->input('sort'));
 
         $products = $productsQuery
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->paginate(12)
             ->withQueryString();
 

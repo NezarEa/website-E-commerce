@@ -1,180 +1,124 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-slate-900 leading-tight">
-            {{ __('Admin - Users') }}
-        </h2>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Users</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ $users->total() }} registered users</p>
+            </div>
+            <button onclick="exportUsers()" class="btn btn-secondary self-start sm:self-auto">
+                <x-icon name="arrow-down-tray" class="h-4 w-4" />
+                Export CSV
+            </button>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-6 py-4 border-b border-slate-200">
-                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <h3 class="text-lg font-semibold text-slate-900">Users Management</h3>
-                            <span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-medium rounded-full">
-                                {{ $users->total() }} total
-                            </span>
-                        </div>
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                            <div class="relative">
-                                <input type="text"
-                                    id="searchInput"
-                                    placeholder="Search users..."
-                                    class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent w-full sm:w-64">
-                                <svg class="absolute left-3 top-2.5 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </div>
-                            <select id="roleFilter" class="px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                                <option value="">All Roles</option>
-                                <option value="admin">Admin</option>
-                                <option value="user">User</option>
-                            </select>
-                            <button onclick="exportUsers()" class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 transition-colors">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
-                                Export CSV
-                            </button>
-                        </div>
-                    </div>
+    <div class="card overflow-hidden">
+        <div class="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="relative w-full lg:max-w-xs">
+                <x-icon name="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input type="text" id="searchInput" placeholder="Search users…" class="input pl-9">
+            </div>
+            <select id="roleFilter" class="select w-full lg:w-auto">
+                <option value="">All roles</option>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+            </select>
+        </div>
 
-                    <!-- Bulk Actions -->
-                    <div id="bulkActions" class="hidden mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <input type="checkbox" id="selectAll" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                                <label for="selectAll" class="text-sm font-medium text-slate-700">Select all ({{ $users->total() }})</label>
-                                <span id="selectedCount" class="text-sm text-slate-600">0 selected</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <select id="bulkAction" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
-                                    <option value="">Bulk Actions</option>
-                                    <option value="make_admin">Make Admin</option>
-                                    <option value="remove_admin">Remove Admin</option>
-                                    <option value="delete">Delete Users</option>
-                                </select>
-                                <button onclick="applyBulkAction()" class="px-3 py-1.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="applyBulkBtn" disabled>
-                                    Apply
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+        {{-- Bulk actions --}}
+        <div id="bulkActions" class="hidden border-b border-brand-100 bg-brand-50/60 px-5 py-3">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="selectAll" class="checkbox">
+                    <label for="selectAll" class="text-sm font-medium text-slate-700">Select all</label>
+                    <span id="selectedCount" class="text-sm text-slate-500">0 selected</span>
                 </div>
-                <div class="p-6">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full" id="usersTable">
-                            <thead>
-                                <tr class="border-b border-slate-200">
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">
-                                        <input type="checkbox" id="bulkToggle" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                                    </th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">ID</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Name</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Email</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Role</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Orders</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Joined</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Last Active</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-slate-700">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($users as $user)
-                                <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors user-row"
-                                    data-id="{{ $user->id }}"
-                                    data-name="{{ $user->name }}"
-                                    data-email="{{ $user->email }}"
-                                    data-role="{{ $user->role }}">
-                                    <td class="py-3 px-4">
-                                        <input type="checkbox" class="user-checkbox rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" value="{{ $user->id }}">
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <span class="font-medium text-slate-900">#{{ $user->id }}</span>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center">
-                                            <div class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center mr-3">
-                                                <span class="text-sm font-medium text-white">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                                            </div>
-                                            <div>
-                                                <div class="font-medium text-slate-900">{{ $user->name }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4 text-slate-600">
-                                        <div class="flex items-center">
-                                            <svg class="w-4 h-4 mr-2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                            </svg>
-                                            {{ $user->email }}
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <span class="px-3 py-1 text-xs font-semibold rounded-full {{
-                                            $user->role === 'admin' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-800'
-                                        }}">
-                                            {{ ucfirst($user->role) }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center">
-                                            <svg class="w-4 h-4 mr-1 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                                            </svg>
-                                            {{ $user->orders->count() }}
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4 text-slate-600">{{ $user->created_at->format('M j, Y') }}</td>
-                                    <td class="py-3 px-4 text-slate-600">
-                                        {{ $user->updated_at->diffForHumans() }}
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center gap-1">
-                                            @if($user->role !== 'admin')
-                                            <form method="POST" action="{{ route('admin.users.make-admin', $user) }}" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="Make Admin">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                            @else
-                                            <form method="POST" action="{{ route('admin.users.remove-admin', $user) }}" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Remove Admin">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                            @endif
-                                            <button class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors user-delete-btn" data-user-id='{{ $user->id }}' title="Delete">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="text-sm text-slate-600">
-                            Showing {{ $users->firstItem() }} to {{ $users->lastItem() }} of {{ $users->total() }} results
-                        </div>
-                        {{ $users->links() }}
-                    </div>
+                <div class="flex items-center gap-2">
+                    <select id="bulkAction" class="select w-auto py-1.5 text-sm">
+                        <option value="">Bulk actions</option>
+                        <option value="make_admin">Make admin</option>
+                        <option value="remove_admin">Remove admin</option>
+                        <option value="delete">Delete users</option>
+                    </select>
+                    <button onclick="applyBulkAction()" id="applyBulkBtn" disabled class="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50">Apply</button>
                 </div>
             </div>
         </div>
+
+        <div class="overflow-x-auto">
+            <table class="table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th class="w-10"><input type="checkbox" id="bulkToggle" class="checkbox"></th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Orders</th>
+                        <th>Joined</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($users as $user)
+                        <tr class="user-row" data-id="{{ $user->id }}" data-name="{{ $user->name }}" data-email="{{ $user->email }}" data-role="{{ $user->role }}">
+                            <td><input type="checkbox" class="user-checkbox checkbox" value="{{ $user->id }}"></td>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold text-white">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                                    <div class="min-w-0">
+                                        <p class="truncate font-semibold text-slate-900">{{ $user->name }} <span class="text-xs font-normal text-slate-400">#{{ $user->id }}</span></p>
+                                        <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @if($user->role === 'admin')
+                                    <span class="badge badge-success">Admin</span>
+                                @else
+                                    <span class="badge badge-neutral">User</span>
+                                @endif
+                            </td>
+                            <td class="text-slate-600">{{ $user->orders->count() }}</td>
+                            <td class="text-slate-500">{{ $user->created_at->format('M j, Y') }}</td>
+                            <td>
+                                <div class="flex items-center justify-end gap-1">
+                                    @if($user->role !== 'admin')
+                                        <form method="POST" action="{{ route('admin.users.make-admin', $user) }}" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600" title="Make admin">
+                                                <x-icon name="check" class="h-4 w-4" />
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.users.remove-admin', $user) }}" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-amber-50 hover:text-amber-600" title="Remove admin">
+                                                <x-icon name="user-minus" class="h-4 w-4" />
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <button class="user-delete-btn flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" data-user-id="{{ $user->id }}" title="Delete">
+                                        <x-icon name="trash" class="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-16 text-center text-sm text-slate-500">No users found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($users->hasPages())
+            <div class="flex flex-col items-center justify-between gap-4 border-t border-slate-100 p-5 sm:flex-row">
+                <p class="text-sm text-slate-500">Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }}</p>
+                {{ $users->links() }}
+            </div>
+        @endif
     </div>
 
     <script>
@@ -198,22 +142,15 @@
                     const name = row.dataset.name.toLowerCase();
                     const email = row.dataset.email.toLowerCase();
                     const role = row.dataset.role;
-
                     const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
                     const matchesRole = !roleValue || role === roleValue;
-
-                    if (matchesSearch && matchesRole) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
+                    row.style.display = (matchesSearch && matchesRole) ? '' : 'none';
                 });
             }
 
             function updateSelectedCount() {
                 const checked = document.querySelectorAll('.user-checkbox:checked');
                 selectedCount.textContent = `${checked.length} selected`;
-
                 if (checked.length > 0) {
                     bulkActions.classList.remove('hidden');
                     applyBulkBtn.disabled = false;
@@ -227,32 +164,24 @@
             roleFilter.addEventListener('change', filterUsers);
 
             bulkToggle.addEventListener('change', function() {
-                userCheckboxes.forEach(checkbox => {
-                    checkbox.checked = this.checked;
-                });
+                userCheckboxes.forEach(checkbox => { checkbox.checked = this.checked; });
                 updateSelectedCount();
             });
 
             selectAll.addEventListener('change', function() {
-                userCheckboxes.forEach(checkbox => {
-                    checkbox.checked = this.checked;
-                });
+                userCheckboxes.forEach(checkbox => { checkbox.checked = this.checked; });
                 updateSelectedCount();
             });
 
-            userCheckboxes.forEach(checkbox => {
-                checkbox.addEventListener('change', updateSelectedCount);
-            });
+            userCheckboxes.forEach(checkbox => checkbox.addEventListener('change', updateSelectedCount));
 
             bulkAction.addEventListener('change', function() {
                 applyBulkBtn.disabled = !this.value;
             });
 
-            // Event listener for delete button
             document.querySelectorAll('.user-delete-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
-                    const userId = this.getAttribute('data-user-id');
-                    deleteUser(userId);
+                    deleteUser(this.getAttribute('data-user-id'));
                 });
             });
         });
@@ -269,30 +198,31 @@
                 'remove_admin': 'Remove admin privileges from selected users?',
                 'delete': 'Delete selected users? This action cannot be undone.'
             };
-
             const titles = {
-                'make_admin': 'Make Admin',
-                'remove_admin': 'Remove Admin',
-                'delete': 'Delete Users'
+                'make_admin': 'Make admin',
+                'remove_admin': 'Remove admin',
+                'delete': 'Delete users'
             };
 
-            showConfirmModal(
-                titles[action],
-                actionTexts[action],
-                () => performBulkAction(action, userIds)
-            );
+            showConfirmModal(titles[action], actionTexts[action], () => performBulkAction(action, userIds));
         }
 
         function performBulkAction(action, userIds) {
             const form = document.createElement('form');
             form.method = 'POST';
-            form.action = `/admin/users/bulk-${action}`;
+            form.action = '/admin/users/bulk-action';
 
             const csrf = document.createElement('input');
             csrf.type = 'hidden';
             csrf.name = '_token';
             csrf.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
             form.appendChild(csrf);
+
+            const actionInput = document.createElement('input');
+            actionInput.type = 'hidden';
+            actionInput.name = 'action';
+            actionInput.value = action;
+            form.appendChild(actionInput);
 
             userIds.forEach(id => {
                 const input = document.createElement('input');
@@ -308,7 +238,7 @@
 
         function deleteUser(userId) {
             showConfirmModal(
-                'Delete User',
+                'Delete user',
                 'Are you sure you want to delete this user? This action cannot be undone.',
                 () => performDeleteUser(userId)
             );
@@ -354,10 +284,7 @@
             const modal = document.getElementById('confirmModal');
             document.getElementById('modalTitle').textContent = title;
             document.getElementById('modalMessage').textContent = message;
-            
-            const confirmBtn = document.querySelector('[data-action="confirm"]');
-            confirmBtn.onclick = onConfirm;
-            
+            document.querySelector('[data-action="confirm"]').onclick = onConfirm;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -369,51 +296,14 @@
         }
     </script>
 
-    <!-- Confirmation Modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 animate-fade-in">
-        <div class="bg-white rounded-lg shadow-xl max-w-sm w-full mx-4 animate-scale-in">
-            <div class="p-6">
-                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900 mb-2"></h3>
-                <p id="modalMessage" class="text-gray-600 mb-6"></p>
-                <div class="flex gap-3 justify-end">
-                    <button onclick="closeModal()" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium">
-                        Cancel
-                    </button>
-                    <button data-action="confirm" class="px-4 py-2 text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors font-medium">
-                        Confirm
-                    </button>
-                </div>
+    <div id="confirmModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
+            <p id="modalMessage" class="mt-2 text-sm text-slate-500"></p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button data-action="confirm" class="btn btn-primary">Confirm</button>
             </div>
         </div>
     </div>
-
-    <style>
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
-    @keyframes scaleIn {
-        from {
-            opacity: 0;
-            transform: scale(0.95);
-        }
-        to {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    .animate-fade-in {
-        animation: fadeIn 0.2s ease-in-out;
-    }
-
-    .animate-scale-in {
-        animation: scaleIn 0.2s ease-in-out;
-    }
-    </style>
 </x-admin-layout>

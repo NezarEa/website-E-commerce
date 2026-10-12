@@ -44,9 +44,12 @@ class AdminController extends Controller
         
         // Search functionality
         if ($request->search) {
-            $query->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('description', 'like', '%' . $request->search . '%')
-                  ->orWhere('slug', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('description', 'like', '%' . $search . '%')
+                  ->orWhere('slug', 'like', '%' . $search . '%');
+            });
         }
         
         // Filter by status
@@ -98,14 +101,17 @@ class AdminController extends Controller
         
         // Search functionality
         if ($request->search) {
-            $query->whereHas('user', function($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->search . '%')
-                      ->orWhere('email', 'like', '%' . $request->search . '%');
-            })
-            ->orWhere('id', $request->search)
-            ->orWhereHas('items.product', function($query) use ($request) {
-                $query->where('name', 'like', '%' . $request->search . '%')
-                      ->orWhere('slug', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('user', function ($sub) use ($search) {
+                    $sub->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
+                })
+                ->orWhere('id', $search)
+                ->orWhereHas('items.product', function ($sub) use ($search) {
+                    $sub->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('slug', 'like', '%' . $search . '%');
+                });
             });
         }
         
@@ -220,7 +226,7 @@ class AdminController extends Controller
             'stock' => $request->stock,
             'category' => $request->category,
             'image_url' => $request->image_url,
-            'is_active' => $request->boolean('active', true)
+            'is_active' => $request->boolean('active')
         ]);
 
         ActivityLog::log('product_created', $product, "Product '{$product->name}' created");
@@ -570,6 +576,12 @@ class AdminController extends Controller
         session(['admin_theme' => $request->theme]);
 
         return response()->json(['success' => true]);
+    }
+
+    public function getNotifications()
+    {
+        // Notifications are not persisted in this demo; return an empty list.
+        return response()->json(['notifications' => []]);
     }
 
     public function sendNotification(Request $request)

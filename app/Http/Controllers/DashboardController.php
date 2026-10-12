@@ -24,9 +24,15 @@ class DashboardController extends Controller
         // Calcule le nombre d'articles dans le panier de l'utilisateur
         $cartItemsCount = $user->cartItems ? $user->cartItems()->count() : 0;
 
+        // Total dépensé et commandes récentes
+        $totalSpent = $user->orders()->sum('total');
+        $recentOrders = $user->orders()->latest()->take(5)->get();
+
         return view('dashboard', [
             'totalOrders' => $totalOrders,
             'cartItemsCount' => $cartItemsCount,
+            'totalSpent' => $totalSpent,
+            'recentOrders' => $recentOrders,
         ]);
     }
 }

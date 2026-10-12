@@ -1,167 +1,144 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="font-bold text-3xl text-gray-900 leading-tight">Shopping Cart 🛒</h2>
-                <p class="mt-2 text-gray-600">Review your items before checkout</p>
-            </div>
-        </div>
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="{{ route('home') }}" class="transition hover:text-slate-600">Home</a>
+            <span>/</span>
+            <span class="text-slate-600">Cart</span>
+        </nav>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Shopping cart</h1>
+        <p class="mt-1.5 text-sm text-slate-500">
+            {{ $cartItems->count() }} {{ Str::plural('item', $cartItems->count()) }} in your cart
+        </p>
     </x-slot>
 
-    <div class="py-12 bg-gradient-to-b from-white to-gray-50 min-h-screen">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            @if(session('success'))
-                <div class="mb-6 alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+    <div class="container-page py-8 sm:py-10">
+        @if($errors->any())
+            <div class="alert alert-error mb-6">
+                <ul class="list-inside list-disc space-y-0.5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-            @if($errors->any())
-                <div class="mb-6 alert alert-error">
-                    <ul class="list-disc list-inside">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @if($cartItems->count() > 0)
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Cart Items -->
-                    <div class="lg:col-span-2 space-y-4">
+        @if($cartItems->count() > 0)
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                {{-- Items --}}
+                <div class="lg:col-span-2">
+                    <div class="space-y-4">
                         @foreach($cartItems as $cartItem)
-                            <div class="card">
-                                <div class="flex flex-col sm:flex-row gap-4">
-                                    <!-- Product Image -->
-                                    <div class="flex-shrink-0">
-                                        <a href="{{ route('products.show', $cartItem->product) }}" class="block">
-                                            <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-lg bg-gray-100 overflow-hidden">
-                                                @if($cartItem->product->image_url)
-                                                    <img src="{{ $cartItem->product->image_url }}" alt="{{ $cartItem->product->name }}" class="w-full h-full object-cover">
-                                                @else
-                                                    <div class="w-full h-full flex items-center justify-center text-gray-400">
-                                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                        </svg>
-                                                    </div>
-                                                @endif
+                            <div class="card card-pad" data-reveal>
+                                <div class="flex gap-4 sm:gap-5">
+                                    <a href="{{ route('products.show', $cartItem->product) }}" class="block h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-28 sm:w-28">
+                                        @if($cartItem->product->image_url)
+                                            <img src="{{ $cartItem->product->image_url }}" alt="{{ $cartItem->product->name }}" class="h-full w-full object-cover">
+                                        @else
+                                            <div class="flex h-full w-full items-center justify-center text-slate-300">
+                                                <x-icon name="photo" class="h-8 w-8" />
                                             </div>
-                                        </a>
-                                    </div>
+                                        @endif
+                                    </a>
 
-                                    <!-- Product Info -->
-                                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                        <div class="flex-1">
-                                            <a href="{{ route('products.show', $cartItem->product) }}" class="block">
-                                                <h3 class="font-semibold text-gray-900 hover:text-blue-600 transition-colors">{{ $cartItem->product->name }}</h3>
-                                            </a>
-                                            <p class="mt-1 text-sm text-gray-600">{{ $cartItem->product->category }}</p>
-                                            <p class="mt-2 text-lg font-bold text-gray-900">${{ number_format($cartItem->product->price, 2) }}</p>
-                                        </div>
-
-                                        <!-- Quantity and Actions -->
-                                        <div class="flex items-center gap-4">
-                                            <form action="{{ route('cart.update', $cartItem) }}" method="POST" class="flex items-center gap-2">
-                                                @csrf
-                                                @method('PATCH')
-                                                <label for="quantity-{{ $cartItem->id }}" class="text-sm text-gray-600">Qty:</label>
-                                                <input 
-                                                    type="number" 
-                                                    id="quantity-{{ $cartItem->id }}"
-                                                    name="quantity" 
-                                                    value="{{ $cartItem->quantity }}" 
-                                                    min="1" 
-                                                    max="{{ $cartItem->product->stock }}"
-                                                    class="w-20 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                                    onchange="this.form.submit()"
-                                                >
-                                            </form>
-
-                                            <div class="text-right">
-                                                <p class="text-sm text-gray-500">Subtotal</p>
-                                                <p class="text-lg font-bold text-gray-900">${{ number_format($cartItem->subtotal, 2) }}</p>
+                                    <div class="flex flex-1 flex-col">
+                                        <div class="flex items-start justify-between gap-4">
+                                            <div class="min-w-0">
+                                                <a href="{{ route('products.show', $cartItem->product) }}" class="block text-sm font-bold text-slate-900 transition hover:text-brand-700 sm:text-base">{{ $cartItem->product->name }}</a>
+                                                @if($cartItem->product->category)
+                                                    <p class="mt-0.5 text-xs capitalize text-slate-500">{{ str($cartItem->product->category)->replace('-', ' ') }}</p>
+                                                @endif
+                                                <p class="mt-1 text-sm font-semibold text-slate-700">${{ number_format((float) $cartItem->product->price, 2) }}</p>
                                             </div>
 
                                             <form action="{{ route('cart.destroy', $cartItem) }}" method="POST">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-red-600 hover:text-red-800 transition-colors" title="Remove item">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                    </svg>
+                                                <button type="submit" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Remove item" aria-label="Remove item">
+                                                    <x-icon name="trash" class="h-4 w-4" />
                                                 </button>
                                             </form>
+                                        </div>
+
+                                        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+                                            <form action="{{ route('cart.update', $cartItem) }}" method="POST" x-data="{ qty: {{ (int) $cartItem->quantity }}, max: {{ (int) $cartItem->product->stock }} }">
+                                                @csrf
+                                                @method('PATCH')
+                                                <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white">
+                                                    <button type="button" @click="qty = Math.max(1, qty - 1); $refs.q.form.submit()" class="flex h-9 w-9 items-center justify-center text-slate-500 transition hover:text-slate-900" aria-label="Decrease quantity">
+                                                        <x-icon name="minus" class="h-3.5 w-3.5" />
+                                                    </button>
+                                                    <input x-ref="q" type="number" name="quantity" x-model.number="qty" min="1" :max="max" @change="$refs.q.form.submit()" class="h-9 w-12 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 focus:ring-0">
+                                                    <button type="button" @click="qty = Math.min(max, qty + 1); $refs.q.form.submit()" class="flex h-9 w-9 items-center justify-center text-slate-500 transition hover:text-slate-900" aria-label="Increase quantity">
+                                                        <x-icon name="plus" class="h-3.5 w-3.5" />
+                                                    </button>
+                                                </div>
+                                            </form>
+
+                                            <div class="text-right">
+                                                <p class="text-xs text-slate-400">Subtotal</p>
+                                                <p class="text-base font-bold text-slate-900">${{ number_format($cartItem->subtotal, 2) }}</p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         @endforeach
-
-                        <!-- Clear Cart -->
-                        <div class="flex justify-end">
-                            <form action="{{ route('cart.clear') }}" method="POST" onsubmit="return confirm('Are you sure you want to clear your cart?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-sm text-red-600 hover:text-red-800 font-medium">
-                                    Clear Cart
-                                </button>
-                            </form>
-                        </div>
                     </div>
 
-                    <!-- Order Summary -->
-                    <div class="lg:col-span-1">
-                        <div class="card sticky top-4">
-                            <h3 class="text-lg font-bold text-gray-900 mb-4">Order Summary</h3>
-                            
-                            <div class="space-y-3 mb-6">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Subtotal</span>
-                                    <span class="font-medium text-gray-900">${{ number_format($total, 2) }}</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Shipping</span>
-                                    <span class="font-medium text-gray-900">Free</span>
-                                </div>
-                                <div class="border-t border-gray-200 pt-3 flex justify-between">
-                                    <span class="font-bold text-gray-900">Total</span>
-                                    <span class="font-bold text-xl text-gray-900">${{ number_format($total, 2) }}</span>
-                                </div>
+                    <div class="mt-4 flex items-center justify-between">
+                        <a href="{{ route('products.index') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">← Continue shopping</a>
+                        <form action="{{ route('cart.clear') }}" method="POST" onsubmit="return confirm('Are you sure you want to clear your cart?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-sm font-semibold text-rose-600 hover:text-rose-700">Clear cart</button>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- Summary --}}
+                <div class="lg:col-span-1">
+                    <div class="card card-pad lg:sticky lg:top-24" data-reveal>
+                        <h2 class="text-lg font-bold text-slate-900">Order summary</h2>
+
+                        <div class="mt-5 space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500">Subtotal</span>
+                                <span class="font-semibold text-slate-900">${{ number_format($total, 2) }}</span>
                             </div>
-
-                            <a href="{{ route('checkout') }}" class="btn btn-primary w-full btn-lg">
-                                Proceed to Checkout
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </a>
-
-                            <a href="{{ route('products.index') }}" class="mt-3 btn btn-secondary w-full text-center">
-                                Continue Shopping
-                            </a>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500">Shipping</span>
+                                <span class="font-semibold text-emerald-600">Free</span>
+                            </div>
+                            <div class="flex justify-between border-t border-slate-200 pt-3">
+                                <span class="font-bold text-slate-900">Total</span>
+                                <span class="text-xl font-extrabold text-slate-900">${{ number_format($total, 2) }}</span>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            @else
-                <div class="card border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-blue-50">
-                    <div class="text-center py-16">
-                        <div class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-2">Your Cart is Empty</h3>
-                        <p class="text-gray-600 mb-6">Add some products to your cart to get started!</p>
-                        <a href="{{ route('products.index') }}" class="btn btn-primary btn-lg">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            Browse Products
+
+                        <a href="{{ route('checkout') }}" class="btn btn-primary btn-lg mt-6 w-full">
+                            Proceed to checkout
+                            <x-icon name="chevron-right" class="h-5 w-5" />
                         </a>
+
+                        <div class="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
+                            <x-icon name="lock-closed" class="h-4 w-4" />
+                            Secure encrypted checkout
+                        </div>
                     </div>
                 </div>
-            @endif
-        </div>
+            </div>
+        @else
+            <div class="empty-state">
+                <span class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                    <x-icon name="shopping-cart" class="h-9 w-9" />
+                </span>
+                <h2 class="mt-5 text-xl font-bold text-slate-900">Your cart is empty</h2>
+                <p class="mt-2 text-sm text-slate-500">Looks like you haven't added anything yet.</p>
+                <a href="{{ route('products.index') }}" class="btn btn-primary btn-lg mt-6">
+                    <x-icon name="magnifying-glass" class="h-5 w-5" />
+                    Browse products
+                </a>
+            </div>
+        @endif
     </div>
 </x-app-layout>

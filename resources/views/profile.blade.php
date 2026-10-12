@@ -42,9 +42,7 @@
                         <div class="flex items-center justify-end gap-4 pt-4">
                             <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900 font-medium">Cancel</a>
                             <button type="submit" class="btn btn-primary">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                </svg>
+                                <x-icon name="check" class="w-5 h-5" />
                                 Save Changes
                             </button>
                         </div>
@@ -61,18 +59,14 @@
                     <div class="space-y-4">
                         <div class="flex items-start gap-4">
                             <div class="w-10 h-10 rounded-lg bg-orange-200 text-orange-600 flex items-center justify-center flex-shrink-0 mt-1">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
-                                </svg>
+                                <x-icon name="shield-check" class="w-4 h-4" />
                             </div>
                             <div class="flex-1">
                                 <h4 class="font-semibold text-gray-900">Change Password</h4>
                                 <p class="text-sm text-gray-600 mt-1">Update your password regularly to keep your account secure</p>
                                 <a href="#" class="inline-flex items-center gap-2 mt-3 text-orange-600 hover:text-orange-700 font-medium text-sm">
                                     Change Password
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                    </svg>
+                                    <x-icon name="chevron-right" class="w-4 h-4" />
                                 </a>
                             </div>
                         </div>
@@ -80,9 +74,7 @@
                         <div class="border-t border-orange-200 pt-4">
                             <div class="flex items-start gap-4">
                                 <div class="w-10 h-10 rounded-lg bg-orange-200 text-orange-600 flex items-center justify-center flex-shrink-0 mt-1">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12 1C5.9 1 1 5.9 1 12s4.9 11 11 11 11-4.9 11-11S18.1 1 12 1zm0 20c-4.97 0-9-4.03-9-9s4.03-9 9-9 9 4.03 9 9-4.03 9-9 9z"/>
-                                    </svg>
+                                <x-icon name="shield-check" class="w-4 h-4" />
                                 </div>
                                 <div class="flex-1">
                                     <h4 class="font-semibold text-gray-900">Two-Factor Authentication</h4>

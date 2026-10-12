@@ -1,251 +1,145 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Admin - Orders') }}
-        </h2>
+        <div>
+            <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Orders</h2>
+            <p class="mt-1 text-sm text-slate-500">Track, filter and update customer orders.</p>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b">
-                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <h3 class="text-lg font-semibold text-gray-800">Orders Management</h3>
-                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
-                                {{ $orders->total() }} total
-                            </span>
-                        </div>
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                            <div class="relative">
-                                <input type="text"
-                                    id="searchInput"
-                                    placeholder="Search orders..."
-                                    class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64">
-                                <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </div>
-                            <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                <option value="">All Status</option>
-                                <option value="pending">Pending</option>
-                                <option value="processing">Processing</option>
-                                <option value="completed">Completed</option>
-                                <option value="cancelled">Cancelled</option>
-                            </select>
-                            <input type="date"
-                                id="dateFrom"
-                                placeholder="From date"
-                                class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <input type="date"
-                                id="dateTo"
-                                placeholder="To date"
-                                class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <button onclick="exportOrders()" class="inline-flex items-center px-4 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition-colors">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
-                                Export CSV
-                            </button>
-                        </div>
-                    </div>
+    @php
+        $statusMeta = [
+            'pending' => ['Pending', 'bg-amber-50 text-amber-700 border-amber-200'],
+            'processing' => ['Processing', 'bg-sky-50 text-sky-700 border-sky-200'],
+            'completed' => ['Completed', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+            'cancelled' => ['Cancelled', 'bg-rose-50 text-rose-700 border-rose-200'],
+        ];
+    @endphp
 
-                    <!-- Order Statistics -->
-                    <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-xs font-medium text-yellow-600">Pending</p>
-                                    <p class="text-lg font-bold text-yellow-700">{{ $orders->where('status', 'pending')->count() }}</p>
-                                </div>
-                                <svg class="w-8 h-8 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-xs font-medium text-blue-600">Processing</p>
-                                    <p class="text-lg font-bold text-blue-700">{{ $orders->where('status', 'processing')->count() }}</p>
-                                </div>
-                                <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="bg-green-50 border border-green-200 rounded-lg p-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-xs font-medium text-green-600">Completed</p>
-                                    <p class="text-lg font-bold text-green-700">{{ $orders->where('status', 'completed')->count() }}</p>
-                                </div>
-                                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="bg-red-50 border border-red-200 rounded-lg p-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-xs font-medium text-red-600">Cancelled</p>
-                                    <p class="text-lg font-bold text-red-700">{{ $orders->where('status', 'cancelled')->count() }}</p>
-                                </div>
-                                <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
+    <div class="space-y-6">
+        {{-- Stat strip --}}
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            @foreach($statusMeta as $key => [$label, $classes])
+                <div class="card card-pad">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ $label }}</p>
+                    <p class="mt-2 text-2xl font-extrabold text-slate-900">{{ $orders->where('status', $key)->count() }}</p>
                 </div>
-                <div class="p-6">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full" id="ordersTable">
-                            <thead>
-                                <tr class="border-b border-gray-200">
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">
-                                        <input type="checkbox" id="bulkToggle" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                                    </th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Order ID</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Customer</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Total</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Date</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($orders as $order)
-                                <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors order-row"
-                                    data-id="{{ $order->id }}"
-                                    data-customer="{{ $order->user->name }}"
-                                    data-status="{{ $order->status }}"
-                                    data-date="{{ $order->created_at->format('Y-m-d') }}">
-                                    <td class="py-3 px-4">
-                                        <input type="checkbox" class="order-checkbox rounded border-gray-300 text-blue-600 focus:ring-blue-500" value="{{ $order->id }}">
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center">
-                                            <span class="font-medium text-gray-900">#{{ $order->id }}</span>
-                                            <button onclick="copyOrderId('{{ $order->id }}', event)" class="ml-2 p-1 text-gray-400 hover:text-gray-600 transition-colors" title="Copy ID">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center">
-                                            <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mr-3">
-                                                <span class="text-sm font-medium text-white">{{ strtoupper(substr($order->user->name, 0, 1)) }}</span>
-                                            </div>
-                                            <div>
-                                                <div class="font-medium text-gray-900">{{ $order->user->name }}</div>
-                                                <div class="text-xs text-gray-500">{{ $order->user->email }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center">
-                                            <span class="font-semibold text-gray-900">${{ number_format($order->total, 2) }}</span>
-                                            <span class="ml-2 px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded-full">
-                                                {{ $order->items_count ?? 0 }} items
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <select onchange="updateOrderStatus('{{ $order->id }}', this.value)"
-                                            class="px-3 py-1 text-xs font-semibold rounded-full border-0 focus:ring-2 focus:ring-blue-500 {{
-                                            $order->status === 'completed' ? 'bg-green-100 text-green-800' : 
-                                            ($order->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
-                                            ($order->status === 'processing' ? 'bg-blue-100 text-blue-800' : 
-                                            'bg-red-100 text-red-800'))
-                                        }}">
-                                            <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                            <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Processing</option>
-                                            <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                                            <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                        </select>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="text-sm">
-                                            <div class="text-gray-900">{{ $order->created_at->format('M j, Y') }}</div>
-                                            <div class="text-xs text-gray-500">{{ $order->created_at->format('H:i') }}</div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center gap-1">
-                                            <button onclick="viewOrderDetails('{{ $order->id }}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="View Details">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                </svg>
-                                            </button>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+            @endforeach
+        </div>
 
-                    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="text-sm text-gray-600">
-                            Showing {{ $orders->firstItem() }} to {{ $orders->lastItem() }} of {{ $orders->total() }} results
-                        </div>
-                        {{ $orders->links() }}
-                    </div>
+        <div class="card overflow-hidden">
+            {{-- Toolbar --}}
+            <div class="flex flex-col gap-3 border-b border-slate-100 p-5 xl:flex-row xl:items-center xl:justify-between">
+                <div class="relative w-full xl:max-w-xs">
+                    <x-icon name="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input type="text" id="searchInput" placeholder="Search orders…" class="input pl-9">
                 </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <select id="statusFilter" class="select w-full sm:w-auto">
+                        <option value="">All status</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <input type="date" id="dateFrom" class="input w-full sm:w-auto">
+                    <input type="date" id="dateTo" class="input w-full sm:w-auto">
+                    <button onclick="exportOrders()" class="btn btn-secondary">
+                        <x-icon name="arrow-down-tray" class="h-4 w-4" />
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            {{-- Table --}}
+            <div class="overflow-x-auto">
+                <table class="table" id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th class="w-10">
+                                <input type="checkbox" id="bulkToggle" class="checkbox">
+                            </th>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($orders as $order)
+                            <tr class="order-row" data-id="{{ $order->id }}" data-customer="{{ $order->user->name ?? 'Guest' }}" data-status="{{ $order->status }}" data-date="{{ $order->created_at->format('Y-m-d') }}">
+                                <td><input type="checkbox" class="order-checkbox checkbox" value="{{ $order->id }}"></td>
+                                <td>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-semibold text-slate-900">#{{ $order->id }}</span>
+                                        <button onclick="copyOrderId('{{ $order->id }}', event)" class="rounded-md p-1 text-slate-400 transition hover:text-slate-700" title="Copy ID">
+                                            <x-icon name="document-duplicate" class="h-3.5 w-3.5" />
+                                        </button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">{{ strtoupper(substr($order->user->name ?? 'G', 0, 1)) }}</span>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $order->user->name ?? 'Guest' }}</p>
+                                            <p class="truncate text-xs text-slate-500">{{ $order->user->email ?? 'N/A' }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="font-semibold text-slate-900">${{ number_format((float) $order->total, 2) }}</span>
+                                    <span class="ml-1 text-xs text-slate-400">· {{ $order->items->count() }} items</span>
+                                </td>
+                                <td>
+                                    <select onchange="updateOrderStatus('{{ $order->id }}', this.value)"
+                                        class="rounded-full border px-3 py-1 text-xs font-semibold capitalize focus:ring-2 focus:ring-brand-500/30 {{ $statusMeta[$order->status][1] ?? 'bg-slate-100 text-slate-700 border-slate-200' }}">
+                                        <option value="pending" @selected($order->status === 'pending')>Pending</option>
+                                        <option value="processing" @selected($order->status === 'processing')>Processing</option>
+                                        <option value="completed" @selected($order->status === 'completed')>Completed</option>
+                                        <option value="cancelled" @selected($order->status === 'cancelled')>Cancelled</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <p class="text-sm font-medium text-slate-900">{{ $order->created_at->format('M j, Y') }}</p>
+                                    <p class="text-xs text-slate-400">{{ $order->created_at->format('H:i') }}</p>
+                                </td>
+                                <td class="text-right">
+                                    <button onclick="viewOrderDetails('{{ $order->id }}')" class="btn-icon" title="View details">
+                                        <x-icon name="eye" class="h-4 w-4" />
+                                    </button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-16 text-center text-sm text-slate-500">No orders found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($orders->hasPages())
+                <div class="flex flex-col items-center justify-between gap-4 border-t border-slate-100 p-5 sm:flex-row">
+                    <p class="text-sm text-slate-500">Showing {{ $orders->firstItem() }}–{{ $orders->lastItem() }} of {{ $orders->total() }}</p>
+                    {{ $orders->links() }}
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <div id="confirmModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
+            <p id="modalMessage" class="mt-2 text-sm text-slate-500"></p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button data-action="confirm" class="btn btn-primary">Confirm</button>
             </div>
         </div>
     </div>
 
-    <!-- Confirmation Modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 animate-fade-in">
-        <div class="bg-white rounded-lg shadow-xl max-w-sm w-full mx-4 animate-scale-in">
-            <div class="p-6">
-                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900 mb-2"></h3>
-                <p id="modalMessage" class="text-gray-600 mb-6"></p>
-                <div class="flex gap-3 justify-end">
-                    <button onclick="closeModal()" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium">
-                        Cancel
-                    </button>
-                    <button data-action="confirm" class="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors font-medium">
-                        Confirm
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <style>
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes scaleIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .animate-fade-in {
-            animation: fadeIn 0.2s ease-in-out;
-        }
-
-        .animate-scale-in {
-            animation: scaleIn 0.2s ease-in-out;
-        }
-    </style>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const searchInput = document.getElementById('searchInput');
@@ -272,11 +166,7 @@
                     const matchesStatus = !statusValue || status === statusValue;
                     const matchesDate = (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
 
-                    if (matchesSearch && matchesStatus && matchesDate) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
+                    row.style.display = (matchesSearch && matchesStatus && matchesDate) ? '' : 'none';
                 });
             }
 
@@ -286,26 +176,22 @@
             dateTo.addEventListener('change', filterOrders);
 
             bulkToggle.addEventListener('change', function() {
-                orderCheckboxes.forEach(checkbox => {
-                    checkbox.checked = this.checked;
-                });
+                orderCheckboxes.forEach(checkbox => { checkbox.checked = this.checked; });
             });
         });
 
         function updateOrderStatus(orderId, newStatus) {
-            // Show confirmation modal for all status changes
             showConfirmModal(
-                `Update Order Status`,
+                'Update order status',
                 `Are you sure you want to update order #${orderId} status to <strong>${newStatus}</strong>?`,
                 () => performStatusUpdate(orderId, newStatus)
             );
         }
 
         function performStatusUpdate(orderId, newStatus) {
-            // Show loading state
             const confirmBtn = document.querySelector('[data-action="confirm"]');
             const originalText = confirmBtn.textContent;
-            confirmBtn.textContent = 'Updating...';
+            confirmBtn.textContent = 'Updating…';
             confirmBtn.disabled = true;
 
             fetch(`/admin/orders/${orderId}/update-status`, {
@@ -314,9 +200,7 @@
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                     },
-                    body: JSON.stringify({
-                        status: newStatus
-                    })
+                    body: JSON.stringify({ status: newStatus })
                 })
                 .then(response => response.json())
                 .then(data => {
@@ -344,10 +228,7 @@
             const modal = document.getElementById('confirmModal');
             document.getElementById('modalTitle').textContent = title;
             document.getElementById('modalMessage').innerHTML = message;
-            
-            const confirmBtn = document.querySelector('[data-action="confirm"]');
-            confirmBtn.onclick = onConfirm;
-            
+            document.querySelector('[data-action="confirm"]').onclick = onConfirm;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -360,26 +241,16 @@
 
         function showSuccessNotification(message) {
             const notification = document.createElement('div');
-            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50 animate-fade-in';
-            notification.innerHTML = `
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                </svg>
-                ${message}
-            `;
+            notification.className = 'fixed top-4 right-4 z-50 flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg';
+            notification.innerHTML = `<x-icon name="check" class="h-5 w-5" />${message}`;
             document.body.appendChild(notification);
             setTimeout(() => notification.remove(), 3000);
         }
 
         function showErrorNotification(message) {
             const notification = document.createElement('div');
-            notification.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50 animate-fade-in';
-            notification.innerHTML = `
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-                ${message}
-            `;
+            notification.className = 'fixed top-4 right-4 z-50 flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg';
+            notification.innerHTML = `<x-icon name="x-mark" class="h-5 w-5" />${message}`;
             document.body.appendChild(notification);
             setTimeout(() => notification.remove(), 3000);
         }
@@ -391,12 +262,9 @@
         function copyOrderId(orderId, evt) {
             const button = evt.currentTarget;
             navigator.clipboard.writeText(orderId).then(() => {
-                // Show a temporary tooltip or notification
                 const originalHTML = button.innerHTML;
-                button.innerHTML = '<svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
-                setTimeout(() => {
-                    button.innerHTML = originalHTML;
-                }, 2000);
+                button.innerHTML = '<x-icon name="check" class="w-4 h-4 text-emerald-600" />';
+                setTimeout(() => { button.innerHTML = originalHTML; }, 2000);
             });
         }
 
@@ -415,33 +283,24 @@
             csrf.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
             form.appendChild(csrf);
 
-            // Add filter values
             const statusFilter = document.getElementById('statusFilter').value;
             const dateFrom = document.getElementById('dateFrom').value;
             const dateTo = document.getElementById('dateTo').value;
 
             if (statusFilter) {
-                const statusInput = document.createElement('input');
-                statusInput.type = 'hidden';
-                statusInput.name = 'status';
-                statusInput.value = statusFilter;
-                form.appendChild(statusInput);
+                const input = document.createElement('input');
+                input.type = 'hidden'; input.name = 'status'; input.value = statusFilter;
+                form.appendChild(input);
             }
-
             if (dateFrom) {
-                const dateFromInput = document.createElement('input');
-                dateFromInput.type = 'hidden';
-                dateFromInput.name = 'date_from';
-                dateFromInput.value = dateFrom;
-                form.appendChild(dateFromInput);
+                const input = document.createElement('input');
+                input.type = 'hidden'; input.name = 'date_from'; input.value = dateFrom;
+                form.appendChild(input);
             }
-
             if (dateTo) {
-                const dateToInput = document.createElement('input');
-                dateToInput.type = 'hidden';
-                dateToInput.name = 'date_to';
-                dateToInput.value = dateTo;
-                form.appendChild(dateToInput);
+                const input = document.createElement('input');
+                input.type = 'hidden'; input.name = 'date_to'; input.value = dateTo;
+                form.appendChild(input);
             }
 
             document.body.appendChild(form);

@@ -108,6 +108,12 @@ class CartController extends Controller
      */
     public function update(Request $request, CartItem $cartItem)
     {
+        // Sécurité : vérifie que l'utilisateur est bien propriétaire de cet article
+        // Empêche la modification d'articles appartenant à d'autres utilisateurs
+        if ($cartItem->user_id !== Auth::id()) {
+            abort(403); // Erreur 403 : Accès interdit
+        }
+
         // Valide que la nouvelle quantité est valide (entre 1 et le stock disponible)
         $request->validate([
             'quantity' => 'required|integer|min:1|max:' . $cartItem->product->stock,

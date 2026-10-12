@@ -1,44 +1,22 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * The base orders table already defines the full status enum, including
+     * 'completed'. Dropping and recreating the table here would destroy all
+     * existing orders (and cascade to order items), so this migration is a
+     * deliberate no-op.
      */
     public function up(): void
     {
-        // For SQLite, we need to recreate the table to modify the enum
-        Schema::dropIfExists('orders');
-        
-        Schema::create('orders', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('order_number')->unique();
-            $table->decimal('total', 10, 2);
-            $table->enum('status', ['pending', 'processing', 'completed', 'shipped', 'delivered', 'cancelled'])->default('pending');
-            $table->timestamps();
-        });
+        //
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        // Restore original table without 'completed' status
-        Schema::dropIfExists('orders');
-        
-        Schema::create('orders', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('order_number')->unique();
-            $table->decimal('total', 10, 2);
-            $table->enum('status', ['pending', 'processing', 'shipped', 'delivered', 'cancelled'])->default('pending');
-            $table->timestamps();
-        });
+        //
     }
 };

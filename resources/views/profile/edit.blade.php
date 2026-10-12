@@ -1,29 +1,26 @@
 <x-app-layout>
     <x-slot name="header">
-        <div>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Profile') }}</h2>
-            <div class="mt-1 text-sm text-gray-600">Manage your personal information and security settings.</div>
-        </div>
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="{{ route('home') }}" class="transition hover:text-slate-600">Home</a>
+            <span>/</span>
+            <span class="text-slate-600">Profile</span>
+        </nav>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Profile settings</h1>
+        <p class="mt-1.5 text-sm text-slate-500">Manage your personal information and security settings.</p>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white border border-gray-200 shadow-sm rounded-2xl">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
+    <div class="container-page py-8 sm:py-10">
+        <div class="mx-auto max-w-3xl space-y-6">
+            <div class="card card-pad" data-reveal>
+                @include('profile.partials.update-profile-information-form')
             </div>
 
-            <div class="p-4 sm:p-8 bg-white border border-gray-200 shadow-sm rounded-2xl">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
+            <div class="card card-pad" data-reveal>
+                @include('profile.partials.update-password-form')
             </div>
 
-            <div class="p-4 sm:p-8 bg-white border border-gray-200 shadow-sm rounded-2xl">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
+            <div class="card card-pad" data-reveal>
+                @include('profile.partials.delete-user-form')
             </div>
         </div>
     </div>

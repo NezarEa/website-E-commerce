@@ -12,17 +12,27 @@ use App\Models\Product;
  * Routes publiques (accessibles sans authentification)
  */
 
-// Page d'accueil : Affiche 4 produits aléatoires actifs
+// Page d'accueil : Affiche des produits aléatoires actifs + catégories
 Route::get('/', function () {
-    // Récupère 4 produits actifs de manière aléatoire pour la page d'accueil
+    // Récupère des produits actifs de manière aléatoire pour la page d'accueil
     $featuredProducts = Product::query()
         ->active()              // Uniquement les produits actifs
         ->inRandomOrder()       // Ordre aléatoire
-        ->limit(4)              // Limite à 4 produits
+        ->limit(8)              // Limite à 8 produits
         ->get();
+
+    // Catégories distinctes disponibles pour la navigation
+    $categories = Product::query()
+        ->active()
+        ->whereNotNull('category')
+        ->where('category', '!=', '')
+        ->distinct()
+        ->orderBy('category')
+        ->pluck('category');
 
     return view('home', [
         'featuredProducts' => $featuredProducts,
+        'categories' => $categories,
     ]);
 })->name('home');
 
@@ -90,7 +100,7 @@ require __DIR__.'/auth.php';
  * Routes d'administration (login)
  */
 Route::get('/admin/login', [App\Http\Controllers\Auth\AdminAuthController::class, 'create'])->name('admin.login');
-Route::post('/admin/login', [App\Http\Controllers\Auth\AdminAuthController::class, 'store'])->name('admin.login');
+Route::post('/admin/login', [App\Http\Controllers\Auth\AdminAuthController::class, 'store'])->name('admin.login.store');
 Route::post('/admin/logout', [App\Http\Controllers\Auth\AdminAuthController::class, 'destroy'])->name('admin.logout');
 
 /**

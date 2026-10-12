@@ -1,144 +1,111 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Admin - Activity Logs') }}
-        </h2>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Activity logs</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ $activities->total() }} recorded events</p>
+            </div>
+            <button onclick="exportLogs()" class="btn btn-secondary self-start sm:self-auto">
+                <x-icon name="arrow-down-tray" class="h-4 w-4" />
+                Export CSV
+            </button>
+        </div>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b">
-                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <h3 class="text-lg font-semibold text-gray-800">Activity Logs</h3>
-                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
-                                {{ $activities->total() }} total
-                            </span>
-                        </div>
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                            <div class="relative">
-                                <input type="text" 
-                                       id="searchInput" 
-                                       placeholder="Search activities..." 
-                                       class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64">
-                                <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                </svg>
-                            </div>
-                            <select id="actionFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                <option value="">All Actions</option>
-                                <option value="created">Created</option>
-                                <option value="updated">Updated</option>
-                                <option value="deleted">Deleted</option>
-                                <option value="login">Login</option>
-                                <option value="logout">Logout</option>
-                            </select>
-                            <input type="date" 
-                                   id="dateFrom" 
-                                   placeholder="From date" 
-                                   class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <input type="date" 
-                                   id="dateTo" 
-                                   placeholder="To date" 
-                                   class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <button onclick="exportLogs()" class="inline-flex items-center px-4 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition-colors">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                </svg>
-                                Export CSV
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-6">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full" id="activitiesTable">
-                            <thead>
-                                <tr class="border-b border-gray-200">
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Timestamp</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">User</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Action</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Subject</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Description</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">IP Address</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($activities as $activity)
-                                <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors activity-row" 
-                                    data-action="{{ $activity->action }}" 
-                                    data-user="{{ $activity->user ? $activity->user->name : '' }}"
-                                    data-description="{{ $activity->description ?? '' }}"
-                                    data-date="{{ $activity->created_at->format('Y-m-d') }}">
-                                    <td class="py-3 px-4">
-                                        <div class="text-sm">
-                                            <div class="text-gray-900">{{ $activity->created_at->format('M j, Y') }}</div>
-                                            <div class="text-xs text-gray-500">{{ $activity->created_at->format('H:i:s') }}</div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        @if($activity->user)
-                                            <div class="flex items-center">
-                                                <div class="w-6 h-6 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-full flex items-center justify-center mr-2">
-                                                    <span class="text-xs font-medium text-white">{{ strtoupper(substr($activity->user->name, 0, 1)) }}</span>
-                                                </div>
-                                                <div>
-                                                    <div class="font-medium text-gray-900 text-sm">{{ $activity->user->name }}</div>
-                                                    <div class="text-xs text-gray-500">{{ $activity->user->email }}</div>
-                                                </div>
-                                            </div>
-                                        @else
-                                            <span class="text-gray-500 text-sm">System</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <span class="px-2 py-1 text-xs font-semibold rounded-full {{
-                                            $activity->action === 'created' ? 'bg-green-100 text-green-800' :
-                                            ($activity->action === 'updated' ? 'bg-blue-100 text-blue-800' :
-                                            ($activity->action === 'deleted' ? 'bg-red-100 text-red-800' :
-                                            ($activity->action === 'login' ? 'bg-purple-100 text-purple-800' :
-                                            ($activity->action === 'logout' ? 'bg-gray-100 text-gray-800' :
-                                            'bg-yellow-100 text-yellow-800'))))
-                                        }}">
-                                            {{ ucfirst($activity->action) }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        @if($activity->subject)
-                                            <div class="text-sm">
-                                                <div class="font-medium text-gray-900">{{ class_basename($activity->subject_type) }}</div>
-                                                <div class="text-xs text-gray-500">ID: {{ $activity->subject_id }}</div>
-                                            </div>
-                                        @else
-                                            <span class="text-gray-500 text-sm">-</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="text-sm text-gray-600 max-w-xs truncate" title="{{ $activity->description }}">
-                                            {{ $activity->description ?: '-' }}
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="text-sm text-gray-600 font-mono">
-                                            {{ $activity->ip_address ?: '-' }}
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="text-sm text-gray-600">
-                            Showing {{ $activities->firstItem() }} to {{ $activities->lastItem() }} of {{ $activities->total() }} results
-                        </div>
-                        {{ $activities->links() }}
-                    </div>
-                </div>
+    <div class="card overflow-hidden">
+        <div class="grid grid-cols-1 gap-3 border-b border-slate-100 p-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="relative sm:col-span-2">
+                <x-icon name="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input type="text" id="searchInput" placeholder="Search activities…" class="input pl-9">
+            </div>
+            <select id="actionFilter" class="select">
+                <option value="">All actions</option>
+                <option value="created">Created</option>
+                <option value="updated">Updated</option>
+                <option value="deleted">Deleted</option>
+                <option value="login">Login</option>
+                <option value="logout">Logout</option>
+            </select>
+            <div class="flex gap-3">
+                <input type="date" id="dateFrom" class="input" title="From date">
+                <input type="date" id="dateTo" class="input" title="To date">
             </div>
         </div>
+
+        <div class="overflow-x-auto">
+            <table class="table" id="activitiesTable">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Subject</th>
+                        <th>Description</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($activities as $activity)
+                        <tr class="activity-row"
+                            data-action="{{ $activity->action }}"
+                            data-user="{{ $activity->user ? $activity->user->name : '' }}"
+                            data-description="{{ $activity->description ?? '' }}"
+                            data-date="{{ $activity->created_at->format('Y-m-d') }}">
+                            <td>
+                                <p class="font-medium text-slate-800">{{ $activity->created_at->format('M j, Y') }}</p>
+                                <p class="text-xs text-slate-400">{{ $activity->created_at->format('H:i:s') }}</p>
+                            </td>
+                            <td>
+                                @if($activity->user)
+                                    <div class="flex items-center gap-2">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white">{{ strtoupper(substr($activity->user->name, 0, 1)) }}</span>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-medium text-slate-800">{{ $activity->user->name }}</p>
+                                            <p class="truncate text-xs text-slate-400">{{ $activity->user->email }}</p>
+                                        </div>
+                                    </div>
+                                @else
+                                    <span class="text-sm text-slate-400">System</span>
+                                @endif
+                            </td>
+                            <td>
+                                <span class="badge {{
+                                    $activity->action === 'created' ? 'badge-success' :
+                                    ($activity->action === 'updated' ? 'badge-brand' :
+                                    ($activity->action === 'deleted' ? 'badge-danger' :
+                                    'badge-neutral'))
+                                }}">{{ ucfirst($activity->action) }}</span>
+                            </td>
+                            <td>
+                                @if($activity->subject)
+                                    <p class="text-sm font-medium text-slate-800">{{ class_basename($activity->subject_type) }}</p>
+                                    <p class="text-xs text-slate-400">ID: {{ $activity->subject_id }}</p>
+                                @else
+                                    <span class="text-sm text-slate-400">—</span>
+                                @endif
+                            </td>
+                            <td>
+                                <p class="max-w-xs truncate text-sm text-slate-500" title="{{ $activity->description }}">{{ $activity->description ?: '—' }}</p>
+                            </td>
+                            <td>
+                                <span class="font-mono text-xs text-slate-500">{{ $activity->ip_address ?: '—' }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-16 text-center text-sm text-slate-500">No activity recorded yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($activities->hasPages())
+            <div class="flex flex-col items-center justify-between gap-4 border-t border-slate-100 p-5 sm:flex-row">
+                <p class="text-sm text-slate-500">Showing {{ $activities->firstItem() }}–{{ $activities->lastItem() }} of {{ $activities->total() }}</p>
+                {{ $activities->links() }}
+            </div>
+        @endif
     </div>
 
     <script>
@@ -165,11 +132,7 @@
                 const matchesAction = !actionValue || action === actionValue.toLowerCase();
                 const matchesDate = (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
 
-                if (matchesSearch && matchesAction && matchesDate) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                row.style.display = (matchesSearch && matchesAction && matchesDate) ? '' : 'none';
             });
         }
 
@@ -183,14 +146,13 @@
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = '/admin/activity-logs/export';
-        
+
         const csrf = document.createElement('input');
         csrf.type = 'hidden';
         csrf.name = '_token';
         csrf.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         form.appendChild(csrf);
 
-        // Add filter values
         const actionFilter = document.getElementById('actionFilter').value;
         const dateFrom = document.getElementById('dateFrom').value;
         const dateTo = document.getElementById('dateTo').value;

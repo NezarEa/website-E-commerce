@@ -8,6 +8,37 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
+/*
+ * Progressive scroll reveal. Any element with [data-reveal] fades/slides in
+ * once it enters the viewport. Falls back to fully visible without JS/IO.
+ */
+function initReveal() {
+    const nodes = document.querySelectorAll('[data-reveal]');
+    if (!nodes.length) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        nodes.forEach((node) => node.classList.add('is-visible'));
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { rootMargin: '0px 0px -40px 0px', threshold: 0.08 }
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+}
+
+/* Optional home hero slider (only runs when the markup is present). */
 function initHomeHeroSlider() {
     const slider = document.querySelector('[data-home-slider]');
     if (!slider) return;
@@ -25,7 +56,6 @@ function initHomeHeroSlider() {
     const dots = [];
     if (dotsRoot) {
         dotsRoot.innerHTML = '';
-
         slides.forEach((_, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -44,31 +74,23 @@ function initHomeHeroSlider() {
         currentIndex = nextIndex;
     }
 
-    function prev() {
-        setActive(currentIndex - 1);
-    }
+    if (prevBtn) prevBtn.addEventListener('click', () => setActive(currentIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => setActive(currentIndex + 1));
 
-    function next() {
-        setActive(currentIndex + 1);
-    }
-
-    if (prevBtn) prevBtn.addEventListener('click', prev);
-    if (nextBtn) nextBtn.addEventListener('click', next);
-
-    let timer = window.setInterval(next, 6000);
+    let timer = window.setInterval(() => setActive(currentIndex + 1), 6000);
 
     slider.addEventListener('mouseenter', () => {
         if (timer) window.clearInterval(timer);
         timer = 0;
     });
-
     slider.addEventListener('mouseleave', () => {
-        if (!timer) timer = window.setInterval(next, 6000);
+        if (!timer) timer = window.setInterval(() => setActive(currentIndex + 1), 6000);
     });
 
     setActive(currentIndex);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initReveal();
     initHomeHeroSlider();
 });

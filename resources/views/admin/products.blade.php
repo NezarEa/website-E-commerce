@@ -1,133 +1,108 @@
 <x-admin-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Admin - Products') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <h3 class="text-lg font-semibold text-gray-800">Products Management</h3>
-                        <div class="flex items-center gap-3">
-                            <div class="relative">
-                                <input type="text" 
-                                       id="searchInput" 
-                                       placeholder="Search products..." 
-                                       class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64">
-                                <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                </svg>
-                            </div>
-                            <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                <option value="">All Status</option>
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
-                            </select>
-                            <form method="POST" action="{{ route('admin.fetch-products') }}" class="inline">
-                                @csrf
-                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 transition-colors">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                    </svg>
-                                    Fetch Products
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                <div class="p-6">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full" id="productsTable">
-                            <thead>
-                                <tr class="border-b border-gray-200">
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">ID</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Name</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Price</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Stock</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Created</th>
-                                    <th class="text-left py-3 px-4 font-semibold text-gray-700">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($products as $product)
-                                <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors product-row" 
-                                    data-name="{{ $product->name }}" 
-                                    data-status="{{ $product->is_active ? 'active' : 'inactive' }}">
-                                    <td class="py-3 px-4">
-                                        <span class="font-medium text-gray-900">#{{ $product->id }}</span>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center">
-                                            @if($product->image_url)
-                                                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-10 h-10 object-cover rounded-lg mr-3">
-                                            @else
-                                                <div class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center mr-3">
-                                                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                                    </svg>
-                                                </div>
-                                            @endif
-                                            <div>
-                                                <div class="font-medium text-gray-900">{{ $product->name }}</div>
-                                                <div class="text-sm text-gray-500">{{ Str::limit($product->description ?? '', 50) }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <span class="font-semibold text-gray-900">${{ number_format($product->price, 2) }}</span>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <span class="{{ $product->stock > 10 ? 'text-gray-900' : ($product->stock > 0 ? 'text-yellow-600' : 'text-red-600') }}">
-                                            {{ $product->stock }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-4">
-                                        <span class="px-3 py-1 text-xs font-semibold rounded-full {{
-                                            $product->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                                        }}">
-                                            {{ $product->is_active ? 'Active' : 'Inactive' }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-4 text-gray-600">{{ $product->created_at->format('M j, Y') }}</td>
-                                    <td class="py-3 px-4">
-                                        <div class="flex items-center gap-2">
-                                            <button type="button" onclick="toggleProductStatus({{ $product->id }}, '{{ $product->is_active ? 'deactivate' : 'activate' }}')"
-                                                        class="inline-flex items-center px-3 py-1.5 {{
-                                                            $product->is_active ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-green-500 hover:bg-green-600'
-                                                        }} text-white text-sm font-medium rounded-md transition-colors">
-                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        @if($product->is_active)
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636"/>
-                                                        @else
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                                        @endif
-                                                    </svg>
-                                                    {{ $product->is_active ? 'Deactivate' : 'Activate' }}
-                                                </button>
-                                            <a href="{{ route('admin.products.edit', $product) }}" class="inline-flex items-center px-3 py-1.5 bg-blue-500 text-white text-sm font-medium rounded-md hover:bg-blue-600 transition-colors">
-                                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                                </svg>
-                                                Edit
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="mt-6">
-                        {{ $products->links() }}
-                    </div>
-                </div>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Products</h2>
+                <p class="mt-1 text-sm text-slate-500">Manage your catalog, pricing and stock.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <form method="POST" action="{{ route('admin.fetch-products') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary">
+                        <x-icon name="arrow-path" class="h-4 w-4" />
+                        Fetch products
+                    </button>
+                </form>
+                <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
+                    <x-icon name="plus" class="h-4 w-4" />
+                    Add product
+                </a>
             </div>
         </div>
+    </x-slot>
+
+    <div class="card overflow-hidden">
+        <div class="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="relative w-full sm:max-w-xs">
+                <x-icon name="magnifying-glass" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input type="text" id="searchInput" placeholder="Search products…" class="input pl-9">
+            </div>
+            <select id="statusFilter" class="select w-full sm:w-auto">
+                <option value="">All status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="table" id="productsTable">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($products as $product)
+                        <tr class="product-row" data-name="{{ $product->name }}" data-status="{{ $product->is_active ? 'active' : 'inactive' }}">
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    @if($product->image_url)
+                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="h-10 w-10 shrink-0 rounded-lg object-cover">
+                                    @else
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+                                            <x-icon name="photo" class="h-5 w-5" />
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="truncate font-semibold text-slate-900">{{ $product->name }}</p>
+                                        <p class="truncate text-xs text-slate-500">#{{ $product->id }} · {{ Str::limit($product->description ?? '', 40) }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="font-semibold text-slate-900">${{ number_format((float) $product->price, 2) }}</td>
+                            <td>
+                                <span class="font-semibold {{ $product->stock > 10 ? 'text-slate-900' : ($product->stock > 0 ? 'text-amber-600' : 'text-rose-600') }}">{{ $product->stock }}</span>
+                            </td>
+                            <td>
+                                @if($product->is_active)
+                                    <span class="badge badge-success">Active</span>
+                                @else
+                                    <span class="badge badge-danger">Inactive</span>
+                                @endif
+                            </td>
+                            <td class="text-slate-500">{{ $product->created_at->format('M j, Y') }}</td>
+                            <td>
+                                <div class="flex items-center justify-end gap-2">
+                                    <button type="button" onclick="toggleProductStatus('{{ $product->slug }}', '{{ $product->is_active ? 'deactivate' : 'activate' }}')"
+                                        class="btn {{ $product->is_active ? 'btn-secondary' : 'btn-outline' }} btn-sm">
+                                        {{ $product->is_active ? 'Deactivate' : 'Activate' }}
+                                    </button>
+                                    <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-secondary btn-sm">
+                                        <x-icon name="pencil" class="h-3.5 w-3.5" />
+                                        Edit
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-16 text-center">
+                                <p class="text-sm text-slate-500">No products found. Add one or fetch from the API.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($products->hasPages())
+            <div class="border-t border-slate-100 p-5">{{ $products->links() }}</div>
+        @endif
     </div>
 
     <script>
@@ -143,15 +118,9 @@
             productRows.forEach(row => {
                 const name = row.dataset.name.toLowerCase();
                 const status = row.dataset.status;
-
                 const matchesSearch = name.includes(searchTerm);
                 const matchesStatus = !statusValue || status === statusValue;
-
-                if (matchesSearch && matchesStatus) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                row.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
             });
         }
 
@@ -159,19 +128,18 @@
         statusFilter.addEventListener('change', filterProducts);
     });
 
-    function toggleProductStatus(productId, action) {
-        const actionText = action === 'activate' ? 'activate this product' : 'deactivate this product';
+    function toggleProductStatus(productSlug, action) {
         showConfirmModal(
-            action === 'activate' ? 'Activate Product' : 'Deactivate Product',
-            `Are you sure you want to ${actionText}?`,
-            () => performToggleStatus(productId)
+            action === 'activate' ? 'Activate product' : 'Deactivate product',
+            `Are you sure you want to ${action} this product?`,
+            () => performToggleStatus(productSlug)
         );
     }
 
-    function performToggleStatus(productId) {
+    function performToggleStatus(productSlug) {
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = `/admin/products/${productId}/toggle-status`;
+        form.action = `/admin/products/${productSlug}/toggle-status`;
 
         const csrf = document.createElement('input');
         csrf.type = 'hidden';
@@ -193,10 +161,7 @@
         const modal = document.getElementById('confirmModal');
         document.getElementById('modalTitle').textContent = title;
         document.getElementById('modalMessage').textContent = message;
-        
-        const confirmBtn = document.querySelector('[data-action="confirm"]');
-        confirmBtn.onclick = onConfirm;
-        
+        document.querySelector('[data-action="confirm"]').onclick = onConfirm;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
@@ -208,51 +173,14 @@
     }
     </script>
 
-    <!-- Confirmation Modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 animate-fade-in">
-        <div class="bg-white rounded-lg shadow-xl max-w-sm w-full mx-4 animate-scale-in">
-            <div class="p-6">
-                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900 mb-2"></h3>
-                <p id="modalMessage" class="text-gray-600 mb-6"></p>
-                <div class="flex gap-3 justify-end">
-                    <button onclick="closeModal()" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium">
-                        Cancel
-                    </button>
-                    <button data-action="confirm" class="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors font-medium">
-                        Confirm
-                    </button>
-                </div>
+    <div id="confirmModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-900"></h3>
+            <p id="modalMessage" class="mt-2 text-sm text-slate-500"></p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+                <button data-action="confirm" class="btn btn-primary">Confirm</button>
             </div>
         </div>
     </div>
-
-    <style>
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-
-    @keyframes scaleIn {
-        from {
-            opacity: 0;
-            transform: scale(0.95);
-        }
-        to {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    .animate-fade-in {
-        animation: fadeIn 0.2s ease-in-out;
-    }
-
-    .animate-scale-in {
-        animation: scaleIn 0.2s ease-in-out;
-    }
-    </style>
 </x-admin-layout>

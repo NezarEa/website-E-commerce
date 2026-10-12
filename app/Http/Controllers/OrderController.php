@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -127,6 +128,14 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
+
+        $validated = $request->validate([
+            'shipping_address' => 'required|string|max:255',
+            'shipping_city' => 'required|string|max:255',
+            'shipping_zip' => 'required|string|max:20',
+            'shipping_country' => 'required|string|max:255',
+        ]);
+
         // Récupère tous les articles du panier avec leurs produits
         $cartItems = $user->cartItems()->with('product')->get();
 
@@ -151,35 +160,45 @@ class OrderController extends Controller
         // Calcule le total de la commande
         $total = $cartItems->sum(fn($item) => $item->subtotal);
 
-        // Crée la commande avec un numéro unique généré aléatoirement
-        // Format : ORD-XXXXXXXXXX (10 caractères aléatoires en majuscules)
-        $order = Order::create([
-            'user_id' => $user->id,
-            'order_number' => 'ORD-' . strtoupper(Str::random(10)),
-            'total' => $total,
-            'status' => 'pending', // Statut initial : en attente
-        ]);
-
-        // Pour chaque article du panier, crée un article de commande
-        // et met à jour le stock du produit
-        foreach ($cartItems as $cartItem) {
-            // Crée un article de commande avec le prix au moment de la commande
-            // (important pour garder une trace du prix même si le produit change de prix plus tard)
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $cartItem->product_id,
-                'quantity' => $cartItem->quantity,
-                'price' => $cartItem->product->price, // Prix au moment de la commande
+        // Toutes les écritures sont regroupées dans une transaction afin qu'une
+        // erreur ne laisse pas la commande à moitié créée ou le stock décrémenté
+        $order = DB::transaction(function () use ($user, $cartItems, $total, $validated) {
+            // Crée la commande avec un numéro unique généré aléatoirement
+            // Format : ORD-XXXXXXXXXX (10 caractères aléatoires en majuscules)
+            $order = Order::create([
+                'user_id' => $user->id,
+                'order_number' => 'ORD-' . strtoupper(Str::random(10)),
+                'total' => $total,
+                'status' => 'pending', // Statut initial : en attente
+                'shipping_address' => $validated['shipping_address'],
+                'shipping_city' => $validated['shipping_city'],
+                'shipping_zip' => $validated['shipping_zip'],
+                'shipping_country' => $validated['shipping_country'],
             ]);
 
-            // Réduit le stock du produit par la quantité commandée
-            // Utilise decrement() qui est une méthode Eloquent pratique
-            $cartItem->product->decrement('stock', $cartItem->quantity);
-        }
+            // Pour chaque article du panier, crée un article de commande
+            // et met à jour le stock du produit
+            foreach ($cartItems as $cartItem) {
+                // Crée un article de commande avec le prix au moment de la commande
+                // (important pour garder une trace du prix même si le produit change de prix plus tard)
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $cartItem->product_id,
+                    'quantity' => $cartItem->quantity,
+                    'price' => $cartItem->product->price, // Prix au moment de la commande
+                ]);
 
-        // Vide le panier après avoir créé la commande
-        // Tous les articles ont été convertis en articles de commande
-        $user->cartItems()->delete();
+                // Réduit le stock du produit par la quantité commandée
+                // Utilise decrement() qui est une méthode Eloquent pratique
+                $cartItem->product->decrement('stock', $cartItem->quantity);
+            }
+
+            // Vide le panier après avoir créé la commande
+            // Tous les articles ont été convertis en articles de commande
+            $user->cartItems()->delete();
+
+            return $order;
+        });
 
         return redirect()->route('orders.show', $order)
             ->with('success', 'Order placed successfully!');

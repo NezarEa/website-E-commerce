@@ -5,91 +5,137 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'NEXSHOP') }}</title>
+        <meta name="description" content="{{ config('app.name', 'NEXSHOP') }} — quality products, fast delivery, secure checkout.">
 
-        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <style>[x-cloak]{display:none!important}</style>
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-white">
+        <a href="#main" class="skip-link">Skip to content</a>
+
+        <div class="flex min-h-screen flex-col">
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
             @isset($header)
-                <header class="bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-200/50">
-                    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                <header class="border-b border-slate-200 bg-white">
+                    <div class="container-page py-8 sm:py-10">
                         {{ $header }}
                     </div>
                 </header>
             @endisset
 
-            <!-- Page Content -->
-            <main>
+            <main id="main" class="flex-1">
                 {{ $slot }}
             </main>
 
-            <!-- Footer -->
-            <footer class="bg-gradient-to-b from-gray-50 to-gray-100 border-t border-gray-200 mt-12">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-                        <div>
-                            <h3 class="font-bold text-lg text-gray-900 mb-4">{{ config('app.name', 'Saneyo') }}</h3>
-                            <p class="text-sm text-gray-600">Your modern shopping destination with quality products and fast delivery.</p>
+            <footer class="border-t border-slate-200 bg-white">
+                <div class="container-page py-14">
+                    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+                        <div class="lg:col-span-4">
+                            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+                                <x-application-logo class="h-9 w-9" />
+                                <span class="text-lg font-extrabold tracking-tight text-slate-900">{{ config('app.name', 'NEXSHOP') }}</span>
+                            </a>
+                            <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-500">
+                                Everything you need, delivered fast. Quality products, transparent pricing and reliable shipping — all in one place.
+                            </p>
+                            <div class="mt-6 flex items-center gap-2">
+                                <span class="chip">Secure checkout</span>
+                                <span class="chip">Free returns</span>
+                            </div>
                         </div>
-                        <div>
-                            <h4 class="font-semibold text-gray-900 mb-4">Quick Links</h4>
-                            <ul class="space-y-2 text-sm">
-                                <li><a href="{{ route('home') }}" class="text-gray-600 hover:text-gray-900">Home</a></li>
-                                <li><a href="{{ route('products.index') }}" class="text-gray-600 hover:text-gray-900">Products</a></li>
-                                @auth
-                                    <li><a href="{{ route('orders.index') }}" class="text-gray-600 hover:text-gray-900">Orders</a></li>
-                                @endauth
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 class="font-semibold text-gray-900 mb-4">Account</h4>
-                            <ul class="space-y-2 text-sm">
-                                @auth
-                                    <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a></li>
-                                    <li><a href="{{ route('profile.edit') }}" class="text-gray-600 hover:text-gray-900">Profile</a></li>
-                                @else
-                                    <li><a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Sign In</a></li>
-                                    <li><a href="{{ route('register') }}" class="text-gray-600 hover:text-gray-900">Register</a></li>
-                                @endauth
-                            </ul>
-                        </div>
-                        <div>
-                            <h4 class="font-semibold text-gray-900 mb-4">Support</h4>
-                            <ul class="space-y-2 text-sm">
-                                <li><a href="#" class="text-gray-600 hover:text-gray-900">Help Center</a></li>
-                                <li><a href="#" class="text-gray-600 hover:text-gray-900">Contact Us</a></li>
-                                <li><a href="#" class="text-gray-600 hover:text-gray-900">Privacy Policy</a></li>
-                            </ul>
+
+                        <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">Shop</h4>
+                                <ul class="mt-4 space-y-2.5 text-sm">
+                                    <li><a href="{{ route('products.index') }}" class="text-slate-500 transition hover:text-slate-900">All products</a></li>
+                                    <li><a href="{{ route('products.index', ['sort' => 'price_asc']) }}" class="text-slate-500 transition hover:text-slate-900">Deals</a></li>
+                                    <li><a href="{{ route('home') }}#categories" class="text-slate-500 transition hover:text-slate-900">Categories</a></li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">Account</h4>
+                                <ul class="mt-4 space-y-2.5 text-sm">
+                                    @auth
+                                        <li><a href="{{ route('dashboard') }}" class="text-slate-500 transition hover:text-slate-900">Dashboard</a></li>
+                                        <li><a href="{{ route('orders.index') }}" class="text-slate-500 transition hover:text-slate-900">Orders</a></li>
+                                        <li><a href="{{ route('profile.edit') }}" class="text-slate-500 transition hover:text-slate-900">Settings</a></li>
+                                    @else
+                                        <li><a href="{{ route('login') }}" class="text-slate-500 transition hover:text-slate-900">Sign in</a></li>
+                                        <li><a href="{{ route('register') }}" class="text-slate-500 transition hover:text-slate-900">Create account</a></li>
+                                    @endauth
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">Support</h4>
+                                <ul class="mt-4 space-y-2.5 text-sm">
+                                    <li><a href="#" class="text-slate-500 transition hover:text-slate-900">Help center</a></li>
+                                    <li><a href="#" class="text-slate-500 transition hover:text-slate-900">Shipping</a></li>
+                                    <li><a href="#" class="text-slate-500 transition hover:text-slate-900">Privacy</a></li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="border-t border-gray-300 pt-8">
-                        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-                            <p class="text-sm text-gray-600">&copy; 2026 {{ config('app.name', 'Saneyo') }}. All rights reserved.</p>
-                            <div class="flex gap-4">
-                                <a href="#" class="text-gray-600 hover:text-gray-900 transition">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                                </a>
-                                <a href="#" class="text-gray-600 hover:text-gray-900 transition">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2s9 5 20 5a9.5 9.5 0 00-9-5.5c4.75 2.25 7-7 7-7-2.25 1-5.25 1.75-7.5 1.5 2.25-2.25 5.5-5 5.5-5"/></svg>
-                                </a>
-                                <a href="#" class="text-gray-600 hover:text-gray-900 transition">
-                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12c0 5.303 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-                                </a>
-                            </div>
+                    <div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row">
+                        <p class="text-sm text-slate-500">&copy; {{ date('Y') }} {{ config('app.name', 'NEXSHOP') }}. All rights reserved.</p>
+                        <div class="flex items-center gap-3 text-xs font-semibold text-slate-400">
+                            <span class="rounded border border-slate-200 px-2 py-1">VISA</span>
+                            <span class="rounded border border-slate-200 px-2 py-1">MASTERCARD</span>
+                            <span class="rounded border border-slate-200 px-2 py-1">PAYPAL</span>
                         </div>
                     </div>
                 </div>
             </footer>
         </div>
+
+        {{-- Flash toasts --}}
+        @if(session('success') || session('error') || session('status'))
+            <div class="pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex flex-col items-center gap-3 p-4 sm:items-end sm:p-6">
+                @if(session('success'))
+                    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show"
+                         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-4 opacity-0"
+                         x-transition:leave="transition ease-in duration-200" x-transition:leave-end="translate-y-4 opacity-0"
+                         class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-emerald-200 bg-white p-4 shadow-xl">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                            <x-icon name="check" class="h-5 w-5" />
+                        </span>
+                        <p class="pt-1.5 text-sm font-medium text-slate-700">{{ session('success') }}</p>
+                        <button @click="show = false" class="ml-auto text-slate-400 hover:text-slate-600" aria-label="Dismiss">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 6000)" x-show="show"
+                         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-4 opacity-0"
+                         x-transition:leave="transition ease-in duration-200" x-transition:leave-end="translate-y-4 opacity-0"
+                         class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-rose-200 bg-white p-4 shadow-xl">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                            <x-icon name="exclamation-triangle" class="h-5 w-5" />
+                        </span>
+                        <p class="pt-1.5 text-sm font-medium text-slate-700">{{ session('error') }}</p>
+                        <button @click="show = false" class="ml-auto text-slate-400 hover:text-slate-600" aria-label="Dismiss">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('status'))
+                    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show"
+                         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-4 opacity-0"
+                         x-transition:leave="transition ease-in duration-200" x-transition:leave-end="translate-y-4 opacity-0"
+                         class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-sky-200 bg-white p-4 shadow-xl">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600">
+                            <x-icon name="information-circle" class="h-5 w-5" />
+                        </span>
+                        <p class="pt-1.5 text-sm font-medium text-slate-700">{{ session('status') }}</p>
+                        <button @click="show = false" class="ml-auto text-slate-400 hover:text-slate-600" aria-label="Dismiss">&times;</button>
+                    </div>
+                @endif
+            </div>
+        @endif
     </body>
 </html>

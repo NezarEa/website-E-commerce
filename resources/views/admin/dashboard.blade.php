@@ -1,278 +1,159 @@
 <x-admin-layout>
+    @php
+        $stats = [
+            ['Products', number_format($totalProducts), 'bg-brand-50 text-brand-600', 'cube'],
+            ['Users', number_format($totalUsers), 'bg-emerald-50 text-emerald-600', 'users'],
+            ['Orders', number_format($totalOrders), 'bg-amber-50 text-amber-600', 'clipboard'],
+            ['Revenue', '$' . number_format($totalRevenue ?? 0, 2), 'bg-violet-50 text-violet-600', 'currency-dollar'],
+        ];
+    @endphp
+
     <div class="space-y-6">
-        <!-- Stats Overview -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-600">Total Products</p>
-                        <p class="text-2xl font-bold text-gray-900 mt-1">{{ $totalProducts }}</p>
-                        <div class="flex items-center mt-2">
-                            <svg class="w-4 h-4 text-green-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                            </svg>
-                            <span class="text-sm text-green-600 font-medium">12%</span>
-                            <span class="text-sm text-gray-500 ml-1">from last month</span>
+        {{-- Stats --}}
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach($stats as [$label, $value, $color, $icon])
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">{{ $label }}</p>
+                            <p class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{{ $value }}</p>
                         </div>
-                    </div>
-                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                        </svg>
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl {{ $color }}">
+                            <x-icon name="{{ $icon }}" class="h-5 w-5" />
+                        </span>
                     </div>
                 </div>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-600">Total Users</p>
-                        <p class="text-2xl font-bold text-gray-900 mt-1">{{ $totalUsers }}</p>
-                        <div class="flex items-center mt-2">
-                            <svg class="w-4 h-4 text-green-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                            </svg>
-                            <span class="text-sm text-green-600 font-medium">8%</span>
-                            <span class="text-sm text-gray-500 ml-1">from last month</span>
-                        </div>
-                    </div>
-                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-600">Total Orders</p>
-                        <p class="text-2xl font-bold text-gray-900 mt-1">{{ $totalOrders }}</p>
-                        <div class="flex items-center mt-2">
-                            <svg class="w-4 h-4 text-red-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V5a1 1 0 012 0v7.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                            </svg>
-                            <span class="text-sm text-red-600 font-medium">3%</span>
-                            <span class="text-sm text-gray-500 ml-1">from last month</span>
-                        </div>
-                    </div>
-                    <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-600">Revenue</p>
-                        <p class="text-2xl font-bold text-gray-900 mt-1">${{ number_format($totalRevenue ?? 0, 2) }}</p>
-                        <div class="flex items-center mt-2">
-                            <svg class="w-4 h-4 text-green-500 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                            </svg>
-                            <span class="text-sm text-green-600 font-medium">15%</span>
-                            <span class="text-sm text-gray-500 ml-1">from last month</span>
-                        </div>
-                    </div>
-                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
 
-        <!-- Charts Section -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Sales Chart -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900">Sales Overview</h3>
-                    <select class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        {{-- Charts row --}}
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {{-- Sales overview --}}
+            <div class="card card-pad">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-slate-900">Sales overview</h2>
+                    <select class="select w-auto py-1.5 text-sm">
                         <option>Last 7 days</option>
                         <option>Last 30 days</option>
                         <option>Last 3 months</option>
                     </select>
                 </div>
-                <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
-                    <div class="text-center">
-                        <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                        </svg>
-                        <p class="text-gray-500 text-sm">Chart placeholder</p>
-                        <p class="text-gray-400 text-xs mt-1">Integration with Chart.js coming soon</p>
-                    </div>
+
+                @php
+                    $bars = [40, 65, 45, 80, 55, 90, 70];
+                @endphp
+                <div class="mt-6 flex h-52 items-end gap-3">
+                    @foreach($bars as $i => $height)
+                        <div class="group flex flex-1 flex-col items-center gap-2">
+                            <div class="flex w-full flex-1 items-end">
+                                <div class="w-full rounded-t-lg bg-brand-100 transition-all duration-500 group-hover:bg-brand-500" style="height: {{ $height }}%"></div>
+                            </div>
+                            <span class="text-[10px] font-medium text-slate-400">{{ ['M','T','W','T','F','S','S'][$i] }}</span>
+                        </div>
+                    @endforeach
                 </div>
+                <p class="mt-4 text-center text-xs text-slate-400">Illustrative preview — connect your analytics for live data.</p>
             </div>
 
-            <!-- Top Products -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900">Top Products</h3>
-                    <a href="{{ route('admin.products') }}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View all</a>
+            {{-- Top products --}}
+            <div class="card card-pad">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-slate-900">Top products</h2>
+                    <a href="{{ route('admin.products') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">View all</a>
                 </div>
-                <div class="space-y-4">
-                    @foreach($topProducts ?? [] as $index => $product)
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center">
-                            <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center mr-3">
-                                <span class="text-xs font-semibold text-gray-600">{{ $index + 1 }}</span>
+
+                <div class="mt-4 space-y-3">
+                    @forelse($topProducts ?? [] as $index => $product)
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">{{ $index + 1 }}</span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold text-slate-900">{{ $product->name }}</p>
+                                    <p class="text-xs text-slate-500">{{ $product->sales ?? 0 }} sold</p>
+                                </div>
                             </div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-900">{{ $product->name }}</p>
-                                <p class="text-xs text-gray-500">{{ $product->sales ?? 0 }} sold</p>
-                            </div>
+                            <p class="shrink-0 text-sm font-bold text-slate-900">${{ number_format($product->revenue ?? 0, 2) }}</p>
                         </div>
-                        <div class="text-right">
-                            <p class="text-sm font-semibold text-gray-900">${{ number_format($product->revenue ?? 0, 2) }}</p>
+                    @empty
+                        <div class="rounded-xl border border-dashed border-slate-200 py-12 text-center">
+                            <p class="text-sm text-slate-500">No product data available yet.</p>
                         </div>
-                    </div>
-                    @endforeach
-                    @if(empty($topProducts ?? []))
-                    <div class="text-center py-8">
-                        <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
-                        </svg>
-                        <p class="text-gray-500 text-sm">No product data available</p>
-                    </div>
-                    @endif
+                    @endforelse
                 </div>
             </div>
         </div>
 
-        <!-- Recent Orders Table -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-slate-900">Recent Orders</h3>
-                    <a href="{{ route('admin.orders') }}" class="text-sm text-emerald-600 hover:text-emerald-700 font-medium transition-colors">View all →</a>
-                </div>
+        {{-- Recent orders --}}
+        <div class="card overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                <h2 class="font-bold text-slate-900">Recent orders</h2>
+                <a href="{{ route('admin.orders') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">View all</a>
             </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full">
-                    <thead class="bg-slate-50 border-b border-slate-200">
+                <table class="table">
+                    <thead>
                         <tr>
-                            <th class="text-left py-3 px-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">Order ID</th>
-                            <th class="text-left py-3 px-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">Customer</th>
-                            <th class="text-left py-3 px-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">Total</th>
-                            <th class="text-left py-3 px-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
-                            <th class="text-left py-3 px-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">Date</th>
-                            <th class="text-left py-3 px-6 text-xs font-semibold text-slate-600 uppercase tracking-wider">Actions</th>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-slate-200">
+                    <tbody>
                         @forelse($recentOrders as $order)
-                        <tr class="hover:bg-slate-50 transition-colors duration-150">
-                            <td class="py-4 px-6">
-                                <span class="text-sm font-semibold text-slate-900">#{{ $order->id }}</span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="flex items-center">
-                                    <div class="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                                        <span class="text-xs font-bold text-emerald-700">{{ strtoupper(substr($order->user->name ?? 'G', 0, 1)) }}</span>
+                            <tr>
+                                <td class="font-semibold text-slate-900">#{{ $order->id }}</td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">{{ strtoupper(substr($order->user->name ?? 'G', 0, 1)) }}</span>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $order->user->name ?? 'Guest' }}</p>
+                                            <p class="truncate text-xs text-slate-500">{{ $order->user->email ?? 'N/A' }}</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <div class="text-sm font-medium text-slate-900">{{ $order->user->name ?? 'Guest' }}</div>
-                                        <div class="text-xs text-slate-500">{{ $order->user->email ?? 'N/A' }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="text-sm font-bold text-slate-900">${{ number_format($order->total, 2) }}</span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex px-3 py-1 text-xs font-semibold rounded-full {{
-                                    $order->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 
-                                    ($order->status === 'pending' ? 'bg-amber-100 text-amber-800' : 
-                                    ($order->status === 'processing' ? 'bg-blue-100 text-blue-800' :
-                                    'bg-slate-100 text-slate-800'))
-                                }}">
-                                    {{ ucfirst($order->status) }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-sm font-medium text-slate-900">{{ $order->created_at->format('M j, Y') }}</div>
-                                <div class="text-xs text-slate-500">{{ $order->created_at->format('H:i') }}</div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="flex items-center space-x-3">
-                                    <button class="text-emerald-600 hover:text-emerald-700 hover:font-semibold text-sm font-medium transition-colors">View</button>
-                                    <span class="text-slate-300">•</span>
-                                    <button class="text-slate-600 hover:text-slate-900 text-sm font-medium transition-colors">Edit</button>
-                                </div>
-                            </td>
-                        </tr>
+                                </td>
+                                <td class="font-bold text-slate-900">${{ number_format((float) $order->total, 2) }}</td>
+                                <td><x-status-badge :status="$order->status" /></td>
+                                <td class="text-slate-500">{{ $order->created_at->format('M j, Y') }}</td>
+                                <td class="text-right">
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">View</a>
+                                </td>
+                            </tr>
                         @empty
-                        <tr>
-                            <td colspan="6" class="py-12 text-center">
-                                <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                </svg>
-                                <p class="text-slate-500 text-sm">No orders found</p>
-                            </td>
-                        </tr>
+                            <tr>
+                                <td colspan="6" class="py-12 text-center text-sm text-slate-500">No orders found.</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Quick Actions -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <a href="{{ route('admin.products.create') }}" class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">Add Product</p>
-                        <p class="text-xs text-gray-500">Create new product</p>
-                    </div>
-                </a>
-
-                <a href="{{ \Illuminate\Support\Facades\Route::has('admin.users.create') ? route('admin.users.create') : route('admin.users') }}" class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">Add User</p>
-                        <p class="text-xs text-gray-500">Create new user</p>
-                    </div>
-                </a>
-
-                <a href="{{ \Illuminate\Support\Facades\Route::has('admin.reports') ? route('admin.reports') : route('admin.orders') }}" class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
-                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v1a3 3 0 003 3h0a3 3 0 003-3v-1m3-10V4a2 2 0 00-2-2H8a2 2 0 00-2 2v3m3 10h6"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">View Reports</p>
-                        <p class="text-xs text-gray-500">Analytics & insights</p>
-                    </div>
-                </a>
-
-                <a href="{{ route('admin.settings') }}" class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                    <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
-                        <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">Settings</p>
-                        <p class="text-xs text-gray-500">Configure system</p>
-                    </div>
-                </a>
+        {{-- Quick actions --}}
+        <div class="card card-pad">
+            <h2 class="font-bold text-slate-900">Quick actions</h2>
+            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                @php
+                    $quick = [
+                        ['Add product', 'Create new product', route('admin.products.create'), 'plus', 'bg-brand-50 text-brand-600'],
+                        ['Manage users', 'View all users', route('admin.users'), 'user-plus', 'bg-emerald-50 text-emerald-600'],
+                        ['View orders', 'Track sales', route('admin.orders'), 'clipboard-document-list', 'bg-violet-50 text-violet-600'],
+                        ['Settings', 'Configure system', route('admin.settings'), 'cog-6-tooth', 'bg-amber-50 text-amber-600'],
+                    ];
+                @endphp
+                @foreach($quick as [$title, $desc, $href, $icon, $color])
+                    <a href="{{ $href }}" class="flex items-center gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-brand-200 hover:bg-slate-50">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $color }}">
+                            <x-icon name="{{ $icon }}" class="h-5 w-5" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-900">{{ $title }}</p>
+                            <p class="truncate text-xs text-slate-500">{{ $desc }}</p>
+                        </div>
+                    </a>
+                @endforeach
             </div>
         </div>
     </div>

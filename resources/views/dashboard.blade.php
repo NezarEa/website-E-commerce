@@ -1,153 +1,132 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="font-bold text-3xl text-gray-900 leading-tight">Welcome Back, {{ Auth::user()->name }}! 👋</h2>
-                <p class="mt-2 text-gray-600">Quick access to your account and shopping activity</p>
-            </div>
-        </div>
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="{{ route('home') }}" class="transition hover:text-slate-600">Home</a>
+            <span>/</span>
+            <span class="text-slate-600">Dashboard</span>
+        </nav>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Welcome back, {{ Auth::user()->name }}</h1>
+        <p class="mt-1.5 text-sm text-slate-500">Here's a quick overview of your account and shopping activity.</p>
     </x-slot>
 
-    <div class="py-12 bg-gradient-to-b from-white to-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                <!-- Card: Stats -->
-                <div class="card">
+    @php
+        $user = Auth::user();
+        $stats = [
+            ['Total orders', $totalOrders ?? $user->orders()->count(), 'bg-brand-50 text-brand-600', 'clipboard-document-list'],
+            ['Cart items', $cartItemsCount ?? $user->cartItems()->count(), 'bg-violet-50 text-violet-600', 'shopping-cart'],
+            ['Total spent', '$' . number_format((float) ($totalSpent ?? $user->orders()->sum('total')), 2), 'bg-emerald-50 text-emerald-600', 'currency-dollar'],
+            ['Member since', $user->created_at->format('M Y'), 'bg-amber-50 text-amber-600', 'calendar-days'],
+        ];
+    @endphp
+
+    <div class="container-page py-8 sm:py-10">
+        {{-- Stats --}}
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach($stats as [$label, $value, $color, $icon])
+                <div class="stat-card" data-reveal>
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-sm font-medium text-gray-600">Total Orders</p>
-                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ $totalOrders ?? Auth::user()->orders()->count() }}</p>
+                            <p class="text-sm font-medium text-slate-500">{{ $label }}</p>
+                            <p class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{{ $value }}</p>
                         </div>
-                        <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                            </svg>
-                        </div>
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl {{ $color }}">
+                            <x-icon :name="$icon" class="h-5 w-5" />
+                        </span>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
+            {{-- Main --}}
+            <div class="space-y-6 lg:col-span-2">
+                {{-- Quick actions --}}
+                <div class="card card-pad" data-reveal>
+                    <h2 class="text-lg font-bold text-slate-900">Quick actions</h2>
+                    <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        @php
+                            $actions = [
+                                ['Browse products', 'Explore the full catalog', route('products.index'), 'magnifying-glass', 'bg-brand-50 text-brand-600 group-hover:bg-brand-600'],
+                                ['My orders', 'Track your purchases', route('orders.index'), 'clipboard-document-list', 'bg-violet-50 text-violet-600 group-hover:bg-violet-600'],
+                                ['Shopping cart', 'Review your items', route('cart.index'), 'shopping-cart', 'bg-amber-50 text-amber-600 group-hover:bg-amber-600'],
+                                ['Account settings', 'Update your profile', route('profile.edit'), 'cog-6-tooth', 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600'],
+                            ];
+                        @endphp
+                        @foreach($actions as [$title, $desc, $href, $icon, $color])
+                            <a href="{{ $href }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition hover:border-brand-200 hover:bg-slate-50">
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl {{ $color }} transition group-hover:text-white">
+                                    <x-icon :name="$icon" class="h-5 w-5" />
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-900">{{ $title }}</p>
+                                    <p class="truncate text-xs text-slate-500">{{ $desc }}</p>
+                                </div>
+                                <x-icon name="chevron-right" class="ml-auto h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-brand-600" />
+                            </a>
+                        @endforeach
                     </div>
                 </div>
 
-                <!-- Card: Stats -->
-                <div class="card">
+                {{-- Recent orders --}}
+                <div class="card card-pad" data-reveal>
                     <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-gray-600">Cart Items</p>
-                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ $cartItemsCount ?? Auth::user()->cartItems()->count() }}</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                        </div>
+                        <h2 class="text-lg font-bold text-slate-900">Recent orders</h2>
+                        <a href="{{ route('orders.index') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">View all</a>
                     </div>
-                </div>
 
-                <!-- Card: Stats -->
-                <div class="card">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-medium text-gray-600">Member Since</p>
-                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ Auth::user()->created_at->format('M Y') }}</p>
+                    @if(isset($recentOrders) && $recentOrders->count() > 0)
+                        <div class="mt-4 divide-y divide-slate-100">
+                            @foreach($recentOrders as $order)
+                                <a href="{{ route('orders.show', $order) }}" class="flex items-center justify-between gap-4 py-3.5 transition hover:text-brand-700">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-slate-900">{{ $order->order_number }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-400">{{ $order->created_at->format('M d, Y') }}</p>
+                                    </div>
+                                    <div class="flex shrink-0 items-center gap-3">
+                                        <x-status-badge :status="$order->status" />
+                                        <span class="text-sm font-bold text-slate-900">${{ number_format((float) $order->total, 2) }}</span>
+                                    </div>
+                                </a>
+                            @endforeach
                         </div>
-                        <div class="w-12 h-12 rounded-lg bg-green-100 text-green-600 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                            </svg>
+                    @else
+                        <div class="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center">
+                            <p class="text-sm text-slate-500">You haven't placed any orders yet.</p>
+                            <a href="{{ route('products.index') }}" class="btn btn-primary btn-sm mt-4">Start shopping</a>
                         </div>
-                    </div>
+                    @endif
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Main Content -->
-                <div class="lg:col-span-2 space-y-6">
-                    <!-- Quick Actions -->
-                    <div class="card">
-                        <div class="mb-6">
-                            <h3 class="text-xl font-bold text-gray-900">Quick Actions</h3>
-                            <p class="text-sm text-gray-600 mt-1">Jump to what you need</p>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <a href="{{ route('products.index') }}" class="group p-4 border-2 border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-200">
-                                <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mb-3 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
-                                </div>
-                                <h4 class="font-semibold text-gray-900">Browse Products</h4>
-                                <p class="text-sm text-gray-600 mt-1">Explore our catalog</p>
-                            </a>
-
-                            <a href="{{ route('orders.index') }}" class="group p-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-200">
-                                <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                                    </svg>
-                                </div>
-                                <h4 class="font-semibold text-gray-900">My Orders</h4>
-                                <p class="text-sm text-gray-600 mt-1">Track your purchases</p>
-                            </a>
-
-                            <a href="{{ route('profile.edit') }}" class="group p-4 border-2 border-gray-200 rounded-xl hover:border-pink-500 hover:bg-pink-50 transition-all duration-200">
-                                <div class="w-9 h-9 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center mb-3 group-hover:bg-pink-600 group-hover:text-white transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                </div>
-                                <h4 class="font-semibold text-gray-900">Profile</h4>
-                                <p class="text-sm text-gray-600 mt-1">Manage your account</p>
-                            </a>
-
-                            <a href="{{ route('profile.edit') }}" class="group p-4 border-2 border-gray-200 rounded-xl hover:border-green-500 hover:bg-green-50 transition-all duration-200">
-                                <div class="w-9 h-9 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mb-3 group-hover:bg-green-600 group-hover:text-white transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                    </svg>
-                                </div>
-                                <h4 class="font-semibold text-gray-900">Settings</h4>
-                                <p class="text-sm text-gray-600 mt-1">Update preferences</p>
-                            </a>
+            {{-- Sidebar --}}
+            <div class="lg:col-span-1">
+                <div class="card card-pad lg:sticky lg:top-24" data-reveal>
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-lg font-bold text-white">
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="truncate font-bold text-slate-900">{{ $user->name }}</p>
+                            <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
                         </div>
                     </div>
 
-                    <!-- Featured Section -->
-                    <div class="card bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xl font-bold text-gray-900">Discover New Products</h3>
-                                <p class="text-sm text-gray-600 mt-1">Check out our latest additions daily</p>
-                            </div>
-                            <svg class="w-12 h-12 text-blue-200" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                            </svg>
+                    <dl class="mt-6 space-y-4 border-t border-slate-100 pt-5 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-slate-500">Name</dt>
+                            <dd class="font-semibold text-slate-900">{{ $user->name }}</dd>
                         </div>
-                    </div>
-                </div>
+                        <div class="flex justify-between">
+                            <dt class="text-slate-500">Email</dt>
+                            <dd class="max-w-[60%] truncate font-semibold text-slate-900">{{ $user->email }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-slate-500">Role</dt>
+                            <dd class="font-semibold text-slate-900">{{ $user->isAdmin() ? 'Administrator' : 'Customer' }}</dd>
+                        </div>
+                    </dl>
 
-                <!-- Sidebar -->
-                <div class="lg:col-span-1">
-                    <!-- Account Info Card -->
-                    <div class="card">
-                        <div class="mb-6">
-                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-lg font-bold mb-4">
-                                {{ substr(Auth::user()->name, 0, 1) }}
-                            </div>
-                            <h3 class="text-xl font-bold text-gray-900">Account</h3>
-                            <p class="text-sm text-gray-600 mt-1">Your personal information</p>
-                        </div>
-                        <div class="space-y-3 pt-4 border-t border-gray-200">
-                            <div>
-                                <p class="text-xs font-medium text-gray-500 uppercase">Name</p>
-                                <p class="text-sm font-semibold text-gray-900 mt-1">{{ Auth::user()->name }}</p>
-                            </div>
-                            <div>
-                                <p class="text-xs font-medium text-gray-500 uppercase">Email</p>
-                                <p class="text-sm font-semibold text-gray-900 mt-1 break-all">{{ Auth::user()->email }}</p>
-                            </div>
-                        </div>
-                        <a href="{{ route('profile.edit') }}" class="mt-4 btn btn-secondary w-full justify-center">
-                            Edit Profile
-                        </a>
-                    </div>
+                    <a href="{{ route('profile.edit') }}" class="btn btn-secondary mt-6 w-full">Edit profile</a>
                 </div>
             </div>
         </div>
