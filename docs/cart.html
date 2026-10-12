@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopping cart — NEXSHOP</title>
+<meta name="description" content="Your NEXSHOP shopping cart.">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800|plus-jakarta-sans:600,700,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>[x-cloak]{display:none!important}</style>
+</head>
+<body class="font-sans antialiased">
+<a href="#main" class="skip-link">Skip to content</a>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="i-bars-3" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></symbol>
+<symbol id="i-x-mark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m4.5 19.5l15-15m-15 0l15 15"/></symbol>
+<symbol id="i-magnifying-glass" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9l-7 7l-7-7"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5l7 7l-7 7"/></symbol>
+<symbol id="i-shopping-cart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4a2 2 0 0 0 0-4m-8 2a2 2 0 1 1-4 0a2 2 0 0 1 4 0"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><g fill="none"><path d="M9 17a2 2 0 1 1-4 0a2 2 0 0 1 4 0m10 0a2 2 0 1 1-4 0a2 2 0 0 1 4 0"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1m8-1a1 1 0 0 1-1 1H9m4-1V8a1 1 0 0 1 1-1h2.586a1 1 0 0 1 .707.293l3.414 3.414a1 1 0 0 1 .293.707V16a1 1 0 0 1-1 1h-1m-6-1a1 1 0 0 0 1 1h1M5 17a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0m6 0a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0"/></g></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14 5l7 7m0 0l-7 7m7-7H3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13l4 4L19 7"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5a2 2 0 0 1 1.414.586l7 7a2 2 0 0 1 0 2.828l-7 7a2 2 0 0 1-2.828 0l-7-7A2 2 0 0 1 3 12V7a4 4 0 0 1 4-4"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0a.375.375 0 0 1 .75 0Z"/></symbol>
+<symbol id="i-lock-closed" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2m10-10V7a4 4 0 0 0-8 0v4z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"/></symbol>
+</defs>
+</svg>
+
+<div class="flex min-h-screen flex-col">
+
+<nav x-data="{ open: false, scrolled: false }" @scroll.window="scrolled = window.scrollY > 8" class="sticky top-0 z-50">
+<div class="bg-slate-900 text-slate-200">
+<div class="container-page flex h-9 items-center justify-center gap-2 text-xs font-medium">
+<svg class="h-3.5 w-3.5 text-brand-300"><use href="#i-truck"/></svg>
+<span>Free shipping on orders over <span class="text-white">$50</span></span>
+<span class="mx-2 hidden h-3 w-px bg-white/20 sm:block"></span>
+<span class="hidden sm:inline">30-day returns · Secure checkout</span>
+</div>
+</div>
+<div class="border-b border-slate-200 bg-white/90 backdrop-blur-md transition-shadow" :class="scrolled ? 'shadow-sm' : ''">
+<div class="container-page flex h-16 items-center gap-3 lg:gap-6">
+<a href="index.html" class="flex shrink-0 items-center gap-2.5">
+<svg class="h-9 w-9" viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#bg1)"/><path d="M13 15.5h14l-1.1 10.2a2 2 0 0 1-2 1.8h-7.8a2 2 0 0 1-2-1.8L13 15.5Z" fill="#fff" fill-opacity="0.16"/><path d="M16 16v-1.5a4 4 0 0 1 8 0V16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M15.6 16.2h8.8l-.8 8.4a1.4 1.4 0 0 1-1.4 1.3h-4.4a1.4 1.4 0 0 1-1.4-1.3l-.8-8.4Z" fill="#fff"/><path d="M19.9 18.4l-1.8 3.1h1.6l-.6 2.6 2.4-3.4h-1.7l.1-2.3Z" fill="#4f46e5"/></svg>
+<span class="hidden text-lg font-extrabold tracking-tight text-slate-900 sm:inline">NEXSHOP</span>
+</a>
+<div class="hidden items-center gap-1 lg:flex">
+<a href="shop.html" class="nav-link">Shop</a>
+<a href="shop.html" class="nav-link">Deals</a>
+</div>
+<form action="shop.html" method="GET" class="relative ml-auto hidden max-w-xl flex-1 md:block">
+<svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"><use href="#i-magnifying-glass"/></svg>
+<input type="search" name="q" placeholder="Search products, categories…" class="w-full rounded-full border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+</form>
+<div class="ml-auto flex items-center gap-1.5 md:ml-0">
+<a href="#" class="hidden text-sm font-semibold text-slate-600 transition hover:text-slate-900 sm:inline">Sign in</a>
+<a href="#" class="hidden sm:inline-flex btn btn-primary btn-sm">Create account</a>
+<a href="cart.html" class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Cart">
+<svg class="h-5 w-5"><use href="#i-shopping-cart"/></svg>
+<span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-bold text-white">2</span>
+</a>
+<button @click="open = !open" class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 lg:hidden" aria-label="Menu">
+<svg class="h-6 w-6" x-show="!open"><use href="#i-bars-3"/></svg>
+<svg class="h-6 w-6" x-show="open" x-cloak><use href="#i-x-mark"/></svg>
+</button>
+</div>
+</div>
+<div x-show="open" x-cloak x-transition.opacity class="border-t border-slate-200 bg-white lg:hidden">
+<div class="container-page space-y-1 py-4">
+<form action="shop.html" method="GET" class="relative mb-3 md:hidden">
+<svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"><use href="#i-magnifying-glass"/></svg>
+<input type="search" name="q" placeholder="Search products…" class="input pl-10">
+</form>
+<a href="shop.html" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Shop</a>
+<a href="shop.html" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Deals</a>
+<a href="cart.html" class="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Cart</a>
+<div class="flex gap-2 border-t border-slate-100 pt-3">
+<a href="#" class="btn btn-secondary flex-1">Sign in</a>
+<a href="#" class="btn btn-primary flex-1">Create account</a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<header class="border-b border-slate-200 bg-white">
+<div class="container-page py-8 sm:py-10">
+<nav class="flex items-center gap-2 text-xs font-medium text-slate-400">
+<a href="index.html" class="transition hover:text-slate-600">Home</a>
+<span>/</span>
+<span class="text-slate-600">Cart</span>
+</nav>
+<h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Shopping cart</h1>
+<p class="mt-1.5 text-sm text-slate-500">2 items in your cart</p>
+</div>
+</header>
+
+<main id="main" class="flex-1">
+<div class="container-page py-8 sm:py-10">
+<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+<div class="lg:col-span-2">
+<div class="space-y-4">
+
+<div class="card card-pad" data-reveal>
+<div class="flex gap-4 sm:gap-5">
+<a href="product.html" class="block h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-28 sm:w-28">
+<img src="https://picsum.photos/seed/nexshop-headphones/300/300" alt="Aurora Wireless Headphones" class="h-full w-full object-cover">
+</a>
+<div class="flex flex-1 flex-col">
+<div class="flex items-start justify-between gap-4">
+<div class="min-w-0">
+<a href="product.html" class="block text-sm font-bold text-slate-900 transition hover:text-brand-700 sm:text-base">Aurora Wireless Headphones</a>
+<p class="mt-0.5 text-xs capitalize text-slate-500">audio</p>
+<p class="mt-1 text-sm font-semibold text-slate-700">$89.00</p>
+</div>
+<button type="button" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Remove item" aria-label="Remove item">
+<svg class="h-4 w-4"><use href="#i-trash"/></svg>
+</button>
+</div>
+<div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+<div x-data="{ qty: 1, max: 12 }" class="inline-flex items-center rounded-lg border border-slate-300 bg-white">
+<button type="button" @click="qty = Math.max(1, qty - 1)" class="flex h-9 w-9 items-center justify-center text-slate-500 transition hover:text-slate-900" aria-label="Decrease quantity"><svg class="h-3.5 w-3.5"><use href="#i-minus"/></svg></button>
+<input type="number" name="quantity" x-model.number="qty" min="1" :max="max" class="h-9 w-12 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 focus:ring-0">
+<button type="button" @click="qty = Math.min(max, qty + 1)" class="flex h-9 w-9 items-center justify-center text-slate-500 transition hover:text-slate-900" aria-label="Increase quantity"><svg class="h-3.5 w-3.5"><use href="#i-plus"/></svg></button>
+</div>
+<div class="text-right">
+<p class="text-xs text-slate-400">Subtotal</p>
+<p class="text-base font-bold text-slate-900">$89.00</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card card-pad" data-reveal>
+<div class="flex gap-4 sm:gap-5">
+<a href="product.html" class="block h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-28 sm:w-28">
+<img src="https://picsum.photos/seed/nexshop-backpack/300/300" alt="Minimalist Leather Backpack" class="h-full w-full object-cover">
+</a>
+<div class="flex flex-1 flex-col">
+<div class="flex items-start justify-between gap-4">
+<div class="min-w-0">
+<a href="product.html" class="block text-sm font-bold text-slate-900 transition hover:text-brand-700 sm:text-base">Minimalist Leather Backpack</a>
+<p class="mt-0.5 text-xs capitalize text-slate-500">bags</p>
+<p class="mt-1 text-sm font-semibold text-slate-700">$129.00</p>
+</div>
+<button type="button" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" title="Remove item" aria-label="Remove item">
+<svg class="h-4 w-4"><use href="#i-trash"/></svg>
+</button>
+</div>
+<div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+<div x-data="{ qty: 1, max: 8 }" class="inline-flex items-center rounded-lg border border-slate-300 bg-white">
+<button type="button" @click="qty = Math.max(1, qty - 1)" class="flex h-9 w-9 items-center justify-center text-slate-500 transition hover:text-slate-900" aria-label="Decrease quantity"><svg class="h-3.5 w-3.5"><use href="#i-minus"/></svg></button>
+<input type="number" name="quantity" x-model.number="qty" min="1" :max="max" class="h-9 w-12 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 focus:ring-0">
+<button type="button" @click="qty = Math.min(max, qty + 1)" class="flex h-9 w-9 items-center justify-center text-slate-500 transition hover:text-slate-900" aria-label="Increase quantity"><svg class="h-3.5 w-3.5"><use href="#i-plus"/></svg></button>
+</div>
+<div class="text-right">
+<p class="text-xs text-slate-400">Subtotal</p>
+<p class="text-base font-bold text-slate-900">$129.00</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+<div class="mt-4 flex items-center justify-between">
+<a href="shop.html" class="text-sm font-semibold text-brand-600 hover:text-brand-700">← Continue shopping</a>
+<button type="button" class="text-sm font-semibold text-rose-600 hover:text-rose-700">Clear cart</button>
+</div>
+</div>
+
+<div class="lg:col-span-1">
+<div class="card card-pad lg:sticky lg:top-24" data-reveal>
+<h2 class="text-lg font-bold text-slate-900">Order summary</h2>
+<div class="mt-5 space-y-3">
+<div class="flex justify-between text-sm">
+<span class="text-slate-500">Subtotal</span>
+<span class="font-semibold text-slate-900">$218.00</span>
+</div>
+<div class="flex justify-between text-sm">
+<span class="text-slate-500">Shipping</span>
+<span class="font-semibold text-emerald-600">Free</span>
+</div>
+<div class="flex justify-between border-t border-slate-200 pt-3">
+<span class="font-bold text-slate-900">Total</span>
+<span class="text-xl font-extrabold text-slate-900">$218.00</span>
+</div>
+</div>
+<a href="cart.html" class="btn btn-primary btn-lg mt-6 w-full">
+Proceed to checkout
+<svg class="h-5 w-5"><use href="#i-chevron-right"/></svg>
+</a>
+<div class="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
+<svg class="h-4 w-4"><use href="#i-lock-closed"/></svg>
+Secure encrypted checkout
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<footer class="border-t border-slate-200 bg-white">
+<div class="container-page py-14">
+<div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+<div class="lg:col-span-4">
+<a href="index.html" class="flex items-center gap-2.5">
+<svg class="h-9 w-9" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="url(#bg1)"/><path d="M13 15.5h14l-1.1 10.2a2 2 0 0 1-2 1.8h-7.8a2 2 0 0 1-2-1.8L13 15.5Z" fill="#fff" fill-opacity="0.16"/><path d="M16 16v-1.5a4 4 0 0 1 8 0V16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M15.6 16.2h8.8l-.8 8.4a1.4 1.4 0 0 1-1.4 1.3h-4.4a1.4 1.4 0 0 1-1.4-1.3l-.8-8.4Z" fill="#fff"/><path d="M19.9 18.4l-1.8 3.1h1.6l-.6 2.6 2.4-3.4h-1.7l.1-2.3Z" fill="#4f46e5"/></svg>
+<span class="text-lg font-extrabold tracking-tight text-slate-900">NEXSHOP</span>
+</a>
+<p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-500">Everything you need, delivered fast. Quality products, transparent pricing and reliable shipping — all in one place.</p>
+<div class="mt-6 flex items-center gap-2">
+<span class="chip">Secure checkout</span>
+<span class="chip">Free returns</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+<div>
+<h4 class="text-sm font-bold text-slate-900">Shop</h4>
+<ul class="mt-4 space-y-2.5 text-sm">
+<li><a href="shop.html" class="text-slate-500 transition hover:text-slate-900">All products</a></li>
+<li><a href="shop.html" class="text-slate-500 transition hover:text-slate-900">Deals</a></li>
+<li><a href="index.html#categories" class="text-slate-500 transition hover:text-slate-900">Categories</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-sm font-bold text-slate-900">Account</h4>
+<ul class="mt-4 space-y-2.5 text-sm">
+<li><a href="#" class="text-slate-500 transition hover:text-slate-900">Sign in</a></li>
+<li><a href="#" class="text-slate-500 transition hover:text-slate-900">Create account</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-sm font-bold text-slate-900">Support</h4>
+<ul class="mt-4 space-y-2.5 text-sm">
+<li><a href="#" class="text-slate-500 transition hover:text-slate-900">Help center</a></li>
+<li><a href="#" class="text-slate-500 transition hover:text-slate-900">Shipping</a></li>
+<li><a href="#" class="text-slate-500 transition hover:text-slate-900">Privacy</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row">
+<p class="text-sm text-slate-500">&copy; 2026 NEXSHOP. All rights reserved.</p>
+<div class="flex items-center gap-3 text-xs font-semibold text-slate-400">
+<span class="rounded border border-slate-200 px-2 py-1">VISA</span>
+<span class="rounded border border-slate-200 px-2 py-1">MASTERCARD</span>
+<span class="rounded border border-slate-200 px-2 py-1">PAYPAL</span>
+</div>
+</div>
+</div>
+</footer>
+
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
